@@ -846,6 +846,22 @@ html.reveal-ready [data-reveal].reveal-done {
   font-weight: 800;
 }
 
+@keyframes storageWarningShake {
+  0%, 100% { transform: translateX(0); }
+  12% { transform: translateX(-8px) rotate(-0.6deg); }
+  24% { transform: translateX(8px) rotate(0.6deg); }
+  36% { transform: translateX(-7px) rotate(-0.5deg); }
+  48% { transform: translateX(7px) rotate(0.5deg); }
+  60% { transform: translateX(-5px) rotate(-0.3deg); }
+  72% { transform: translateX(5px) rotate(0.3deg); }
+  84% { transform: translateX(-2px); }
+}
+
+.storage-warning.is-shaking {
+  animation: storageWarningShake 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  box-shadow: 0 0 0 3px rgba(255, 92, 92, 0.45), 3px 3px 0px var(--ink);
+}
+
 .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
 .stat-box {
   background: #ffffff;

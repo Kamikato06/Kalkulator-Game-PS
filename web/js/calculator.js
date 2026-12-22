@@ -725,8 +725,55 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
   }
 }
 
+function triggerStorageWarningReminder() {
+  if (!storageWarning) return;
+  storageWarning.classList.remove("hidden");
+
+  const runShake = () => {
+    storageWarning.classList.remove("is-shaking");
+    void storageWarning.offsetWidth;
+    storageWarning.classList.add("is-shaking");
+    clearTimeout(storageWarning._shakeTimer);
+    storageWarning._shakeTimer = setTimeout(() => {
+      storageWarning.classList.remove("is-shaking");
+    }, 700);
+  };
+
+  const targetEl = storageWarning.closest(".storage-card") || storageWarning;
+  const rect = targetEl.getBoundingClientRect();
+  const isMobile = window.innerWidth <= 980;
+  const isOutOfView = rect.top < 72 || rect.bottom > window.innerHeight - 20;
+
+  if (isMobile) {
+    if (currentMobileSlide !== 1) setMobileSlide(1);
+    targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(runShake, 340);
+  } else if (isOutOfView) {
+    targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(runShake, 260);
+  } else {
+    runShake();
+  }
+}
+
 emailForm.addEventListener("submit", async (e) => {
   e.preventDefault();
+  const selectedNow = getSelectedGames();
+  if (selectedNow.length === 0) {
+    showStatus("error", "Pilih minimal 1 game terlebih dahulu.");
+    return;
+  }
+  const totalNowGB = selectedNow.reduce((sum, g) => sum + (g.sizeGB || 0), 0);
+  const capNowGB = Math.max(1, Number(getCurrentHarddisk().capacityGB) || 465);
+  if (totalNowGB > capNowGB) {
+    const overGB = (totalNowGB - capNowGB).toFixed(2);
+    showStatus(
+      "error",
+      `Ukuran total game melebihi kapasitas Harddisk External sebesar ${overGB} GB. Kurangi game atau pilih kapasitas lebih besar terlebih dahulu.`
+    );
+    triggerStorageWarningReminder();
+    return;
+  }
   if (!validateOrderFields()) return;
   const summary = buildEmailSummary(currentOrderId);
   if (summary.selected.length === 0) return;
