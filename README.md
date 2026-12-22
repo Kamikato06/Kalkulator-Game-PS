@@ -110,7 +110,15 @@ Salin [`.env.example`](./.env.example) atau tambahkan variabel berikut pada **Ve
    cargo check
    ```
 
-3. **Deploy ke Vercel:**
+3. **Jalankan di localhost (opsional):**
+   ```bash
+   cp .env.example .env   # isi DATABASE_URL, ADMIN_SESSION_SECRET, dll.
+   npm run dev            # web + Rust API  → http://localhost:3000
+   npm run dev:static     # tanpa Rust/DB, katalog memakai data/*.json
+   ```
+   `scripts/dev.js` mem-build `web/` ke `public/` (otomatis rebuild saat file berubah), melayani clean URL seperti Vercel (`/kalkulator`, `/<ADMIN_PANEL_SLUG>`), dan meneruskan `/api/*` ke binary Rust (`cargo run`, port `API_PORT`, default `3001`). Port web bisa diubah via `PORT`.
+
+4. **Deploy ke Vercel:**
    Hubungkan repositori GitHub ke **Vercel** dengan pengaturan:
    - **Build Command:** `node scripts/build.js`
    - **Output Directory:** `public`
