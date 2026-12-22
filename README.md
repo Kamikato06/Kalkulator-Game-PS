@@ -1,6 +1,6 @@
 # 🎮 KazuGames — PS4 Game Catalog & External HDD Size Calculator
 
-Aplikasi web **full-stack serverless** berbasis **Rust + PostgreSQL** untuk mengeksplorasi katalog **3.000+ game PS4**, menghitung kapasitas efektif **Harddisk External** (`500 GB → 465 GB` & `1 TB → 931 GB`) secara *real-time*, menghasilkan **ID Order unik (`KZ-YYMMDD-XXXX`)**, serta mengelola katalog & pesanan melalui **Admin Dashboard** yang telah diperkeras keamanannya.
+Aplikasi web **full-stack serverless** berbasis **Rust + PostgreSQL** untuk mengeksplorasi katalog **3.000+ game PS4**, menghitung kapasitas efektif **Harddisk External** (`500 GB` & `1 TB`) secara *real-time*, menghasilkan **ID Order unik (`KZ-YYMMDD-XXXX`)**, serta mengelola katalog & pesanan melalui **Admin Dashboard** yang telah diperkeras keamanannya.
 
 🔗 **Live Production:** [https://kazugame.my.id](https://kazugame.my.id)
 
