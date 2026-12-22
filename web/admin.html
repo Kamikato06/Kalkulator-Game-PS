@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>Admin Dashboard — KazuGames</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css?v=35" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img src="/img/logo.png" alt="KAZU_GAME" class="brand-logo-large" />
+        <span class="admin-badge-tag">ADMIN</span>
+      </div>
+      <div class="topbar-right">
+        <a href="/" class="btn btn-secondary btn-sm" style="text-decoration:none;">← Dashboard</a>
+        <button type="button" id="adminLogoutBtn" class="btn btn-ghost btn-sm text-danger hidden">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top: 24px; padding-bottom: 48px;">
+    <!-- Auth Card (Setup / Login) -->
+    <section id="authSection" class="panel" style="max-width: 480px; margin: 30px auto;">
+      <div class="panel-header">
+        <div>
+          <h2 id="authTitle">Login Admin</h2>
+          <p class="muted" id="authSubtitle">Masuk untuk mengelola database game &amp; Harddisk External</p>
+        </div>
+      </div>
+
+      <form id="adminSetupForm" class="admin-auth-box hidden">
+        <div class="info-banner">
+          Belum ada password admin. Buat password admin pertama kali (min. 10 karakter, huruf besar, huruf kecil &amp; angka).
+        </div>
+        <div class="field">
+          <label for="setupPassword">Password Admin Baru</label>
+          <input type="password" id="setupPassword" minlength="10" required placeholder="Min. 10 karakter (A-Z, a-z, 0-9)" />
+        </div>
+        <div class="field">
+          <label for="setupPasswordConfirm">Konfirmasi Password</label>
+          <input type="password" id="setupPasswordConfirm" minlength="10" required placeholder="Ulangi password" />
+        </div>
+        <button type="submit" class="btn btn-primary">Simpan &amp; Masuk Dashboard</button>
+      </form>
+
+      <form id="adminLoginForm" class="admin-auth-box hidden">
+        <div class="field">
+          <label for="loginPassword">Password Admin</label>
+          <input type="password" id="loginPassword" required placeholder="Masukkan password admin" />
+        </div>
+        <button type="submit" class="btn btn-primary">Masuk Dashboard</button>
+      </form>
+
+      <div id="authStatusMsg" class="status-message hidden" style="margin-top: 12px;"></div>
+    </section>
+
+    <!-- Simple Dashboard (Authenticated) -->
+    <section id="adminDashboard" class="hidden">
+      <!-- Summary Cards -->
+      <div class="dashboard-stats">
+        <div class="stat-box">
+          <span class="stat-label">Total Game</span>
+          <strong id="dashGameCount" class="stat-value accent">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Total Harddisk External</span>
+          <strong id="dashHddCount" class="stat-value">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Total Order</span>
+          <strong id="dashOrderCount" class="stat-value">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Email SMTP</span>
+          <strong id="dashSmtpStatus" class="stat-value" style="font-size: 0.92rem;">-</strong>
+        </div>
+      </div>
+
+      <!-- Maintenance Quick Toggle Bar -->
+      <div id="adminMaintBar" class="panel admin-maint-bar" style="margin-top: 14px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <strong style="font-size: 0.95rem;">Mode Maintenance Web</strong>
+            <span id="adminMaintBadge" class="badge">Memuat...</span>
+          </div>
+          <p class="muted" style="font-size: 0.8rem; margin-top: 2px;">
+            Menampilkan popup "Sedang Maintanance" di Beranda &amp; Kalkulator (halaman Admin tetap bisa diakses).
+          </p>
+        </div>
+        <button type="button" id="adminMaintToggleBtn" class="btn btn-primary btn-sm">
+          Memuat...
+        </button>
+      </div>
+
+      <div class="panel" style="margin-top: 18px;">
+        <div class="admin-tabs">
+          <button type="button" class="tab-btn active" data-tab="games">CRUD List Game</button>
+          <button type="button" class="tab-btn" data-tab="harddisks">CRUD Harddisk External</button>
+          <button type="button" class="tab-btn" data-tab="orders">Riwayat Order</button>
+          <button type="button" class="tab-btn" data-tab="security">Keamanan &amp; SMTP</button>
+        </div>
+
+        <div id="adminStatusMsg" class="status-message hidden" style="margin-bottom: 14px;"></div>
+
+        <!-- Tab 1: CRUD Games -->
+        <div id="tabGames" class="tab-panel">
+          <form id="adminGameForm" class="crud-form">
+            <input type="hidden" id="adminGameId" />
+            <div class="crud-grid">
+              <div class="field">
+                <label for="adminGameName">Nama Game</label>
+                <input type="text" id="adminGameName" required placeholder="Contoh: God of War III" />
+              </div>
+              <div class="field">
+                <label for="adminGameSize">Ukuran</label>
+                <div class="input-group">
+                  <input type="number" id="adminGameSize" step="0.01" min="0" required placeholder="38.8" />
+                  <select id="adminGameUnit">
+                    <option value="GB" selected>GB</option>
+                    <option value="MB">MB</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label for="adminGameImageFile">Gambar Game (Upload atau URL/Path)</label>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+                  <input type="file" id="adminGameImageFile" accept="image/png,image/jpeg,image/webp" style="flex: 1 1 200px;" />
+                  <input type="text" id="adminGameImageUrl" placeholder="/game-images/... atau https://... (opsional)" style="flex: 2 1 240px;" />
+                  <button type="button" id="adminGameClearImgBtn" class="btn btn-ghost btn-xs hidden">Hapus Gambar</button>
+                </div>
+                <div id="adminGameImagePreviewWrap" class="hidden" style="margin-top: 8px; display: flex; align-items: center; gap: 10px;">
+                  <img id="adminGameImagePreview" alt="Preview Gambar Game" style="width: 56px; height: 56px; object-fit: cover; border: 2px solid #18181b; border-radius: 6px; background: #fff;" />
+                  <span id="adminGameImageStatus" style="font-size: 0.8rem; color: #52525b;">Preview gambar game</span>
+                </div>
+              </div>
+            </div>
+            <div class="crud-actions">
+              <button type="submit" id="adminGameSubmitBtn" class="btn btn-primary btn-sm">+ Tambah Game</button>
+              <button type="button" id="adminGameCancelBtn" class="btn btn-ghost btn-sm hidden">Batal Edit</button>
+            </div>
+          </form>
+
+          <div class="field" style="margin: 12px 0 8px;">
+            <input type="text" id="adminGameSearch" placeholder="Cari game untuk edit nama / ukuran atau hapus..." />
+          </div>
+          <div id="adminGameList" class="game-grid admin-game-grid"></div>
+          <nav id="adminPaginationBar" class="pagination-bar hidden" aria-label="Navigasi Halaman Game Admin"></nav>
+        </div>
+
+        <!-- Tab 2: CRUD Harddisks -->
+        <div id="tabHarddisks" class="tab-panel hidden">
+          <form id="adminHddForm" class="crud-form">
+            <input type="hidden" id="adminHddId" />
+            <div class="crud-grid-3">
+              <div class="field">
+                <label for="adminHddName">Nama Harddisk External</label>
+                <input type="text" id="adminHddName" required placeholder="Contoh: HARDDISK EXTERNAL 2TB" />
+              </div>
+              <div class="field">
+                <label for="adminHddCap">Ukuran Efektif (GB)</label>
+                <input type="number" id="adminHddCap" step="0.1" min="1" required placeholder="1862" />
+              </div>
+              <div class="field">
+                <label for="adminHddNote">Keterangan (Opsional)</label>
+                <input type="text" id="adminHddNote" placeholder="Kapasitas efektif PS4" />
+              </div>
+            </div>
+            <div class="crud-actions">
+              <button type="submit" id="adminHddSubmitBtn" class="btn btn-primary btn-sm">+ Tambah Harddisk External</button>
+              <button type="button" id="adminHddCancelBtn" class="btn btn-ghost btn-sm hidden">Batal Edit</button>
+            </div>
+          </form>
+
+          <div id="adminHddList" class="admin-table-list" style="margin-top: 12px;"></div>
+        </div>
+
+        <!-- Tab 3: Riwayat Order -->
+        <div id="tabOrders" class="tab-panel hidden">
+          <div class="panel-header" style="margin-bottom: 10px;">
+            <p class="muted">Daftar ID Order yang masuk dari pemesan.</p>
+            <button type="button" id="refreshOrdersBtn" class="btn btn-secondary btn-xs">Refresh</button>
+          </div>
+          <div id="adminOrderList" class="admin-table-list" style="max-height: 420px;"></div>
+        </div>
+
+        <!-- Tab 4: Security & Email SMTP -->
+        <div id="tabSecurity" class="tab-panel hidden">
+          <form id="adminSmtpForm" class="crud-form" style="margin-bottom: 14px;">
+            <h4 style="margin-bottom: 6px; font-size: 0.92rem;">Pengaturan Kirim Email Otomatis (Gmail SMTP)</h4>
+            <p class="muted" style="margin-bottom: 10px; font-size: 0.78rem;">
+              Isi Gmail &amp; 16-digit <strong>Google App Password</strong> agar server mengirim order langsung ke email seller.
+              <span id="smtpStatusBadge" class="badge" style="margin-left: 6px;">Belum diatur</span>
+            </p>
+            <div class="crud-grid">
+              <div class="field">
+                <label for="smtpEmail">Email Gmail Pengirim</label>
+                <input type="email" id="smtpEmail" required placeholder="emailanda@gmail.com" />
+              </div>
+              <div class="field">
+                <label for="smtpAppPassword">Google App Password (16 huruf)</label>
+                <input type="password" id="smtpAppPassword" required minlength="16" placeholder="xxxx xxxx xxxx xxxx" />
+              </div>
+            </div>
+            <div class="crud-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Simpan Pengaturan SMTP</button>
+            </div>
+          </form>
+
+          <form id="adminChangePassForm" class="crud-form">
+            <h4 style="margin-bottom: 8px; font-size: 0.92rem;">Ubah Password Admin</h4>
+            <div class="field">
+              <label for="currentAdminPass">Password Saat Ini</label>
+              <input type="password" id="currentAdminPass" required />
+            </div>
+            <div class="field" style="margin-top: 8px;">
+              <label for="newAdminPass">Password Baru (min. 10 karakter: huruf besar, kecil &amp; angka)</label>
+              <input type="password" id="newAdminPass" minlength="10" required placeholder="Min. 10 karakter (A-Z, a-z, 0-9)" />
+            </div>
+            <div class="crud-actions">
+              <button type="submit" class="btn btn-secondary btn-sm">Ubah Password</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/admin.js?v=35"></script>
+</body>
+</html>

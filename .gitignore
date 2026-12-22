@@ -1,0 +1,24 @@
+# Rust build artifacts
+/target/
+
+# Generated static output directory (built by scripts/build.js)
+/public/
+
+# Node & Vercel CLI
+/node_modules/
+/.vercel/
+
+# Environment variables & secrets (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Local sensitive runtime data (if any)
+/data/admin.json
+/data/smtp.json
+/data/orders.json
+
+# Archives & OS metadata
+*.zip
+.DS_Store
+Thumbs.db

@@ -1,0 +1,22 @@
+{
+  "name": "kazugames-ps4-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack PS4 Game Catalog, External HDD Capacity Calculator & Order Management System powered by Rust Serverless on Vercel.",
+  "scripts": {
+    "build": "node scripts/build.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "rust",
+    "vercel",
+    "serverless",
+    "supabase",
+    "cloudflare",
+    "ps4",
+    "neo-brutalism"
+  ],
+  "license": "MIT"
+}

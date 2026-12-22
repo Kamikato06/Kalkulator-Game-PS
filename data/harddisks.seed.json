@@ -1,0 +1,14 @@
+[
+  {
+    "id": "hdd_500",
+    "name": "HARDDISK 500 GB",
+    "capacityGB": 465,
+    "note": "Kapasitas efektif PS4"
+  },
+  {
+    "id": "hdd_1tb",
+    "name": "HARDDISK 1TB",
+    "capacityGB": 931,
+    "note": "Kapasitas efektif PS4"
+  }
+]
