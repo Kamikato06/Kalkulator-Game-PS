@@ -9,8 +9,10 @@ const ADMIN_SLUG = (process.env.ADMIN_PANEL_SLUG || "admin-panel")
   .replace(/^\/+|\.html$/g, "");
 
 const DEFAULT_HARDDISKS = [
-  { id: "hdd_500", name: "HARDDISK 500 GB", capacityGB: 465, note: "Kapasitas efektif PS4" },
-  { id: "hdd_1tb", name: "HARDDISK 1TB", capacityGB: 931, note: "Kapasitas efektif PS4" }
+  { id: "hdd_500", name: "500GB PKG", capacityGB: 450, note: "" },
+  { id: "hdd_1tb", name: "1TB PKG", capacityGB: 910, note: "" },
+  { id: "hdd_1797487658796", name: "500 GB PNP", capacityGB: 435, note: "" },
+  { id: "hdd_1797487689429", name: "1TB PNP", capacityGB: 880, note: "" }
 ];
 
 function ensureDir(dirPath) {
@@ -79,7 +81,7 @@ async function build() {
 
     const [logoRes, seedRes] = await Promise.all([
       fetch(`${base}/logo.png`),
-      fetch(`${base}/seed_games.json`)
+      fetch(`${base}/seed_games_v36.json`).then((r) => (r.ok ? r : fetch(`${base}/seed_games.json`)))
     ]);
     if (!logoRes.ok) {
       throw new Error(`Failed to fetch logo.png: HTTP ${logoRes.status}`);

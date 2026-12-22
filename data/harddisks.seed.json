@@ -1,14 +1,1 @@
-[
-  {
-    "id": "hdd_500",
-    "name": "HARDDISK 500 GB",
-    "capacityGB": 465,
-    "note": "Kapasitas efektif PS4"
-  },
-  {
-    "id": "hdd_1tb",
-    "name": "HARDDISK 1TB",
-    "capacityGB": 931,
-    "note": "Kapasitas efektif PS4"
-  }
-]
+[{"id":"hdd_500","name":"500GB PKG","capacityGB":450.0,"note":""},{"id":"hdd_1tb","name":"1TB PKG","capacityGB":910.0,"note":""},{"id":"hdd_1797487658796","name":"500 GB PNP","capacityGB":435.0,"note":""},{"id":"hdd_1797487689429","name":"1TB PNP","capacityGB":880.0,"note":""}]
