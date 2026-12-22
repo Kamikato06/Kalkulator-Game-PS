@@ -4,7 +4,9 @@
   "private": true,
   "description": "Full-stack PS4 Game Catalog, External HDD Capacity Calculator & Order Management System powered by Rust Serverless on Vercel.",
   "scripts": {
-    "build": "node scripts/build.js"
+    "build": "node scripts/build.js",
+    "dev": "node scripts/dev.js",
+    "dev:static": "node scripts/dev.js --static"
   },
   "engines": {
     "node": ">=18.0.0"
