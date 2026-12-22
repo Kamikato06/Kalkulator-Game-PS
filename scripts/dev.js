@@ -90,7 +90,11 @@ function shutdown() {
   if (apiProc) {
     const p = apiProc;
     apiProc = null;
-    p.kill();
+    if (process.platform === "win32" && p.pid) {
+      spawnSync("taskkill", ["/pid", String(p.pid), "/T", "/F"], { stdio: "ignore" });
+    } else {
+      p.kill();
+    }
   }
   process.exit(0);
 }
@@ -145,17 +149,25 @@ function resolveStatic(urlPath) {
 function proxyApi(req, res) {
   const headers = { ...req.headers };
   headers["x-forwarded-for"] = req.socket.remoteAddress || "127.0.0.1";
+  headers["connection"] = "close";
   const upstream = http.request(
-    { host: "127.0.0.1", port: API_PORT, method: req.method, path: req.url, headers },
+    { host: "127.0.0.1", port: API_PORT, method: req.method, path: req.url, headers, agent: false },
     (up) => {
-      res.writeHead(up.statusCode || 502, { ...SECURITY_HEADERS, ...up.headers });
+      const outHeaders = { ...SECURITY_HEADERS, ...up.headers };
+      delete outHeaders["transfer-encoding"];
+      res.writeHead(up.statusCode || 502, outHeaders);
       up.pipe(res);
     }
   );
-  upstream.on("error", () => {
+  upstream.on("error", (err) => {
+    console.error(`[dev] proxy error ${req.method} ${req.url}: ${err.code || err.message}`);
     if (res.headersSent) return res.end();
     res.writeHead(502, { "Content-Type": "application/json; charset=utf-8", ...SECURITY_HEADERS });
-    res.end(JSON.stringify({ error: "Rust API belum siap / tidak berjalan (masih kompilasi?)." }));
+    res.end(
+      JSON.stringify({
+        error: `Rust API tidak bisa dihubungi (${err.code || err.message}). Pastikan tidak ada error/kompilasi yang sedang berjalan.`
+      })
+    );
   });
   req.pipe(upstream);
 }

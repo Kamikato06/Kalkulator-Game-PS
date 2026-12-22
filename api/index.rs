@@ -662,8 +662,25 @@ async fn handler(req: Request) -> Result<Response<ResponseBody>, Error> {
         .unwrap_or("")
         .to_string();
 
+    let x_forwarded_proto = req
+        .headers()
+        .get("x-forwarded-proto")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("");
+    let host_only = host_header
+        .split(':')
+        .next()
+        .unwrap_or("")
+        .trim()
+        .to_ascii_lowercase();
+    let is_local_http = !x_forwarded_proto.eq_ignore_ascii_case("https")
+        && env::var("VERCEL").is_err()
+        && matches!(host_only.as_str(), "localhost" | "127.0.0.1");
+    let secure_attr = if is_local_http { "" } else { " Secure;" };
+
     let cookie_flags = format!(
-        "HttpOnly; SameSite=Strict; Secure; Path=/; Max-Age={}",
+        "HttpOnly; SameSite=Strict;{} Path=/; Max-Age={}",
+        secure_attr,
         SESSION_TTL_MS / 1000
     );
 
@@ -999,12 +1016,12 @@ async fn handle_inner(
             .execute(pool)
             .await;
         }
-        return json_resp(
-            StatusCode::OK,
-            json!({ "ok": true }),
-            Some("kazu_admin_session=; HttpOnly; SameSite=Strict; Secure; Path=/; Max-Age=0"),
-        )
-        .map_err(|e| e.to_string());
+        let clear_cookie = format!(
+            "kazu_admin_session=; {} Path=/; Max-Age=0",
+            cookie_flags.split("Path=").next().unwrap_or("HttpOnly; SameSite=Strict; Secure;").trim()
+        );
+        return json_resp(StatusCode::OK, json!({ "ok": true }), Some(&clear_cookie))
+            .map_err(|e| e.to_string());
     }
 
     if method == "GET" && pathname == "/api/admin/status" {

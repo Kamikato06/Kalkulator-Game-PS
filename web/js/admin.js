@@ -102,7 +102,11 @@ async function checkAuth() {
     const res = await fetch("/api/admin/status");
     const ct = res.headers.get("content-type") || "";
     if (!res.ok || !ct.includes("application/json")) {
-      throw new Error("API Admin tidak tersedia (pastikan server Node.js atau Netlify Functions aktif).");
+      if (ct.includes("application/json")) {
+        const errData = await res.json().catch(() => ({}));
+        if (errData && errData.error) throw new Error(errData.error);
+      }
+      throw new Error("API Admin tidak tersedia (pastikan server lokal / Rust API aktif).");
     }
     const status = await res.json();
 
@@ -188,8 +192,16 @@ async function loadDashboardData() {
     fetch("/api/maintenance?t=" + Date.now(), { cache: "no-store" })
   ]);
 
-  allGames = await gRes.json();
-  allHarddisks = await hRes.json();
+  const gData = await gRes.json().catch(() => null);
+  if (!gRes.ok || !Array.isArray(gData)) {
+    throw new Error((gData && gData.error) || `Gagal memuat daftar game (${gRes.status})`);
+  }
+  const hData = await hRes.json().catch(() => null);
+  if (!hRes.ok || !Array.isArray(hData)) {
+    throw new Error((hData && hData.error) || `Gagal memuat daftar harddisk (${hRes.status})`);
+  }
+  allGames = gData;
+  allHarddisks = hData;
   try {
     localStorage.setItem("kazugames_games_cache_v1", JSON.stringify(allGames));
     localStorage.setItem("kazugames_hdds_cache_v1", JSON.stringify(allHarddisks));
