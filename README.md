@@ -141,3 +141,4 @@ Salin [`.env.example`](./.env.example) atau tambahkan variabel berikut pada **Ve
    - **Build Command:** `node scripts/build.js`
    - **Output Directory:** `public`
    - Pastikan seluruh Environment Variables di atas sudah diisi pada dashboard Vercel.
+   - Versi Rust untuk build diatur oleh `RUSTUP_TOOLCHAIN` di [`vercel.json`](./vercel.json), karena versi bawaan Vercel lebih lama dari yang dibutuhkan `Cargo.toml`.
