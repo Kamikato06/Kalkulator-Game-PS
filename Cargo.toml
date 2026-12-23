@@ -1,34 +1,50 @@
 [package]
 name = "kazugames-ps4-calculator"
-version = "1.0.0"
-edition = "2021"
+version = "2.0.0"
+edition = "2024"
+rust-version = "1.99"
+default-run = "kazugames-ps4-calculator"
+
+[lib]
+name = "app"
+path = "src/lib.rs"
+
+# Laravel's own entry point: `cargo run -- migrate`, `cargo run -- route:list`, ...
+[[bin]]
+name = "kazugames-ps4-calculator"
+path = "src/main.rs"
+
+# Vercel serverless entry point. The name must match the file in `api/`.
+[[bin]]
+name = "index"
+path = "api/index.rs"
 
 [dependencies]
-vercel_runtime = "2"
-http = "1"
-http-body-util = "0.1"
-bytes = "1"
-tokio = { version = "1", features = ["full"] }
-sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki", "postgres", "json", "chrono"] }
+laravel-rust = { version = "0.5", default-features = false, features = ["database-postgres"] }
+vercel_runtime = { version = "2", features = ["axum"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+tower = { version = "0.5", features = ["util"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 lettre = { version = "0.11", default-features = false, features = ["tokio1-rustls-tls", "smtp-transport", "builder"] }
-scrypt = { version = "0.11", default-features = false }
+scrypt = { version = "0.11", default-features = false, features = ["std"] }
 hmac = "0.12"
 sha2 = "0.10"
 rand = "0.8"
 hex = "0.4"
 base64 = "0.22"
-chrono = { version = "0.4", features = ["clock", "serde"] }
-urlencoding = "2.1"
 subtle = "2.6"
-
-[[bin]]
-name = "index"
-path = "api/index.rs"
+thiserror = "2"
+tracing = "0.1"
 
 [profile.release]
 codegen-units = 1
 lto = "thin"
 opt-level = 3
+
+# Hashing a password is slow by design, and far slower without optimizations.
+[profile.dev.package]
+scrypt.opt-level = 3
+salsa20.opt-level = 3
+pbkdf2.opt-level = 3
+sha2.opt-level = 3

@@ -1,6 +1,6 @@
 # KazuGames — PS4 Game Catalog & External HDD Size Calculator
 
-Aplikasi web **full-stack serverless** berbasis **Rust + PostgreSQL** untuk mengeksplorasi katalog **3.000+ game PS4**, menghitung kapasitas efektif **Harddisk External** (`500 GB` & `1 TB`) secara *real-time*, menghasilkan **ID Order unik (`KZ-YYMMDD-XXXX`)**, serta mengelola katalog & pesanan melalui **Admin Dashboard** yang telah diperkeras keamanannya.
+Aplikasi web **full-stack serverless** berbasis **[Laravel for Rust](https://crates.io/crates/laravel-rust) + PostgreSQL** untuk mengeksplorasi katalog **3.000+ game PS4**, menghitung kapasitas efektif **Harddisk External** (`500 GB` & `1 TB`) secara *real-time*, menghasilkan **ID Order unik (`KZ-YYMMDD-XXXX`)**, serta mengelola katalog & pesanan melalui **Admin Dashboard** yang telah diperkeras keamanannya.
 
 🔗 **Live Production:** [https://kazugame.my.id](https://kazugame.my.id)
 
@@ -22,7 +22,7 @@ Aplikasi web **full-stack serverless** berbasis **Rust + PostgreSQL** untuk meng
 flowchart LR
     User["Browser (Desktop / Mobile)"] --> CF["Cloudflare Edge (WAF, DDoS, SSL, Cache)"]
     CF --> VercelStatic["Vercel CDN (Static Web UI)"]
-    CF --> RustAPI["Vercel Serverless Function (Rust — api/index.rs)"]
+    CF --> RustAPI["Vercel Serverless Function (Laravel for Rust — api/index.rs)"]
     RustAPI --> PG["Supabase PostgreSQL 17 (PgBouncer Pooler + RLS + RAM Cache)"]
     RustAPI --> Supabase["Supabase Storage CDN (Game Covers & Tutorial Video)"]
     RustAPI --> SMTP["Gmail SMTP TLS (Order Notifications)"]
@@ -30,17 +30,17 @@ flowchart LR
 
 | Layer | Teknologi |
 | :--- | :--- |
-| **Backend Runtime** | **Rust (Edition 2021)** di atas `vercel_runtime`, `tokio`, `sqlx (0.8 + rustls)`, `reqwest`, `serde_json` |
-| **Database** | **PostgreSQL 17 (Supabase)** dengan PgBouncer Transaction Pooler (`ap-southeast-1`), parameterized queries, indexes, & Row-Level Security (RLS) |
+| **Backend** | **Laravel for Rust 0.5** (Rust Edition 2024, `rustc` ≥ 1.99) di atas `vercel_runtime` + `tokio` |
+| **Database** | **PostgreSQL 17 (Supabase)** dengan PgBouncer Transaction Pooler (`ap-southeast-1`), model & query builder Laravel, indexes, & Row-Level Security (RLS) |
 | **Email & Kriptografi** | `lettre` (Async SMTP Rustls), `scrypt`, `hmac` + `sha2` (HMAC-SHA256), `subtle` (*constant-time comparison*) |
-| **Frontend** | Vanilla HTML5, CSS3 (*Neo-Brutalist Responsive Design System*), Vanilla ES2022 JS, Video.js |
+| **Frontend** | Vanilla HTML5, CSS3 (*Neo-Brutalist Responsive Design System*), Vanilla JS (*ES modules*, tanpa bundler), Video.js |
 | **Media & Edge** | **Supabase Storage CDN** + **Cloudflare** (Full Strict SSL, WAF, Edge Rate Limiting) + **Vercel** (`sin1` Singapore) |
 
 ---
 
 ## 🔐 Keamanan (Security Hardening)
 
-- **Database-Level Isolation (RLS + Least Privilege):** Seluruh 7 tabel PostgreSQL (`games`, `harddisks`, `orders`, `admin_config`, `smtp_config`, `app_settings`, `rate_limits`) mengaktifkan **Row-Level Security (RLS)** dengan pencabutan hak akses `anon`/`authenticated`, sehingga akses data hanya melalui backend Rust dengan parameterized query (`sqlx`).
+- **Database-Level Isolation (RLS + Least Privilege):** Seluruh 7 tabel PostgreSQL (`games`, `harddisks`, `orders`, `admin_config`, `smtp_config`, `app_settings`, `rate_limits`) mengaktifkan **Row-Level Security (RLS)** dengan pencabutan hak akses `anon`/`authenticated`, sehingga akses data hanya melalui backend Rust dengan parameterized query.
 - **Password Hashing Kuat:** Password admin di-*hash* menggunakan `scrypt` (`N=16384, r=8, p=1`) dengan *random 128-bit salt* dan diverifikasi secara *constant-time* (`subtle::ConstantTimeEq`).
 - **Sesi `HttpOnly` Bertanda Tangan HMAC:** Token sesi ditandatangani dengan `HMAC-SHA256` (`ADMIN_SESSION_SECRET`), disimpan di cookie `HttpOnly; Secure; SameSite=Strict`, serta mendukung pencabutan sesi instan (*token version revocation*) saat logout atau ganti password.
 - **Proteksi Brute-Force & Rate Limiting:** Pembatasan percobaan login per-IP & global (otomatis *lockout* 15 menit + *delay* anti-*timing*) tersimpan di tabel `rate_limits` PostgreSQL, menggunakan IP asli dari header terpercaya (`CF-Connecting-IP` / `X-Vercel-Forwarded-For`).
@@ -52,34 +52,45 @@ flowchart LR
 
 ```text
 kazugames-ps4-calculator/
-├── api/
-│   └── index.rs              # Rust Serverless API (sqlx PostgreSQL, Auth, CRUD, SMTP, Rate Limiter)
+├── api/index.rs              # Entry point Vercel: hanya menjalankan aplikasi di src/
+├── src/                      # Backend (struktur standar Laravel)
+│   ├── app.rs                # Konfigurasi aplikasi: route, middleware, mailer, format error
+│   ├── main.rs               # Perintah CLI: `cargo run -- migrate`, `route:list`, ...
+│   ├── config/               # Koneksi database & variabel environment
+│   ├── routes/api.rs         # Daftar seluruh endpoint /api/*
+│   ├── http/
+│   │   ├── handlers/         # Satu file per resource (admin/ untuk endpoint khusus admin)
+│   │   └── middleware/       # Sesi admin, CSRF (same-origin), batas order, Cache-Control
+│   ├── models/               # Model per tabel
+│   ├── services/             # Logika bisnis: sesi, password, rate limit, order, gambar, cache
+│   ├── mail/                 # Email order & transport Gmail
+│   └── testing.rs            # Konfigurasi aplikasi untuk tes
+├── tests/api/                # Tes setiap endpoint lewat HTTP
 ├── database/
-│   └── schema.sql            # Skema relasional PostgreSQL 17, Index, & Row-Level Security (RLS)
+│   ├── schema.sql            # Skema PostgreSQL, index, & Row-Level Security (RLS)
+│   └── migrations/           # Migrasi; yang pertama menjalankan schema.sql
 ├── web/
-│   ├── index.html            # Landing Page & PiP-safe Video Tutorial
-│   ├── calculator.html       # Katalog Game PS4 & Kalkulator Harddisk External (/kalkulator)
-│   ├── admin.html            # Admin Dashboard UI (di-build ke /<ADMIN_PANEL_SLUG>)
-│   ├── css/
-│   │   └── styles.css        # Neo-Brutalist UI, Responsive Grid & Smooth Reveal Animations
+│   ├── index.html            # Landing page & video tutorial
+│   ├── calculator.html       # Katalog & kalkulator (/kalkulator)
+│   ├── admin.html            # Admin dashboard (di-build ke /<ADMIN_PANEL_SLUG>)
+│   ├── css/                  # base (semua halaman), catalog, calculator, admin, landing
 │   ├── js/
-│   │   ├── calculator.js     # State katalog, pencarian, kalkulasi kapasitas & submit order
-│   │   └── admin.js          # Admin CRUD, optimistic write queue, upload gambar & maintenance
+│   │   ├── shared/           # Dipakai lebih dari satu halaman: API, katalog, paginasi, ...
+│   │   ├── landing/          # Landing page; entry: main.js
+│   │   ├── calculator/       # Kalkulator; entry: page.js
+│   │   └── admin/            # Admin dashboard; entry: main.js
 │   └── img/
-│       └── logo.png          # Brand Logo KazuGames
-├── data/
-│   ├── games.seed.json       # Data seed awal katalog 3.000+ game PS4
-│   └── harddisks.seed.json   # Data seed awal preset Harddisk External PS4
+├── data/*.seed.json          # Katalog & preset cadangan saat API tidak tersedia
 ├── scripts/
-│   └── build.js              # Build script untuk merakit output statis ke folder public/
-├── .env.example              # Template variabel environment (tanpa kredensial asli)
-├── .gitignore                # Aturan ignore Git (target/, public/, .env, dll.)
-├── .vercelignore             # Aturan ignore deployment Vercel
-├── Cargo.toml                # Konfigurasi crate & dependensi Rust
-├── Cargo.lock                # Lockfile dependensi Rust
-├── package.json              # Metadata proyek & script build
-└── vercel.json               # Konfigurasi routing serverless & HTTP security headers
+│   ├── build.js              # web/ + data/ → public/ (CSS & JS di folder ber-hash)
+│   ├── dev.js                # Server lokal
+│   └── dev/                  # Bagian server lokal: file statis & proses Rust API
+├── Cargo.toml
+├── package.json
+└── vercel.json               # Routing & HTTP headers
 ```
+
+**Menambah endpoint:** buat handler di `src/http/handlers/`, daftarkan di `src/routes/api.rs`, lalu tambahkan tesnya di `tests/api/`.
 
 ---
 
@@ -101,18 +112,23 @@ Salin [`.env.example`](./.env.example) atau tambahkan variabel berikut pada **Ve
 
 ## 🚀 Setup Database, Build & Deployment
 
-1. **Inisialisasi skema PostgreSQL:**
-   Jalankan [`database/schema.sql`](./database/schema.sql) di PostgreSQL / Supabase SQL Editor.
-
-2. **Build aset statis & validasi backend Rust:**
-   ```bash
-   npm run build
-   cargo check
-   ```
-
-3. **Jalankan di localhost (opsional):**
+1. **Siapkan `.env` & skema PostgreSQL:**
    ```bash
    cp .env.example .env   # isi DATABASE_URL, ADMIN_SESSION_SECRET, dll.
+   cargo run -- migrate
+   ```
+   Migrasi aman dijalankan di database yang sudah berisi data. Alternatifnya, jalankan [`database/schema.sql`](./database/schema.sql) di Supabase SQL Editor.
+
+2. **Tes & lint backend:**
+   ```bash
+   TEST_DATABASE_URL=postgres://postgres@127.0.0.1/kazugames_test cargo test
+   cargo clippy --all-targets
+   cargo fmt --check
+   ```
+   Tes butuh server PostgreSQL lokal dengan user yang boleh membuat database, dan **tidak pernah** memakai `DATABASE_URL`. Nilai di atas adalah default-nya. Setelah mengubah `schema.sql`, jalankan `touch src/app.rs` supaya database tes dibuat ulang.
+
+3. **Jalankan di localhost:**
+   ```bash
    npm run dev            # web + Rust API  → http://localhost:3000
    npm run dev:static     # tanpa Rust/DB, katalog memakai data/*.json
    ```

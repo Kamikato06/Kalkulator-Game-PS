@@ -8,12 +8,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/css/styles.css?v=36" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/catalog.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+  <script type="module" src="/js/admin/main.js"></script>
 </head>
 <body>
-  <div class="bg-glow bg-glow-1"></div>
-  <div class="bg-glow bg-glow-2"></div>
-
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
@@ -21,7 +21,7 @@
         <span class="admin-badge-tag">ADMIN</span>
       </div>
       <div class="topbar-right">
-        <a href="/" class="btn btn-secondary btn-sm" style="text-decoration:none;">← Dashboard</a>
+        <a href="/" class="btn btn-secondary btn-sm">← Dashboard</a>
         <button type="button" id="adminLogoutBtn" class="btn btn-ghost btn-sm text-danger hidden">Logout</button>
       </div>
     </div>
@@ -86,7 +86,7 @@
       </div>
 
       <!-- Maintenance Quick Toggle Bar -->
-      <div id="adminMaintBar" class="panel admin-maint-bar" style="margin-top: 14px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+      <div class="panel" style="margin-top: 14px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
         <div>
           <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
             <strong style="font-size: 0.95rem;">Mode Maintenance Web</strong>
@@ -112,7 +112,7 @@
         <div id="adminStatusMsg" class="status-message hidden" style="margin-bottom: 14px;"></div>
 
         <!-- Tab 1: CRUD Games -->
-        <div id="tabGames" class="tab-panel">
+        <div data-panel="games" class="tab-panel">
           <form id="adminGameForm" class="crud-form">
             <input type="hidden" id="adminGameId" />
             <div class="crud-grid">
@@ -157,7 +157,7 @@
         </div>
 
         <!-- Tab 2: CRUD Harddisks -->
-        <div id="tabHarddisks" class="tab-panel hidden">
+        <div data-panel="harddisks" class="tab-panel hidden">
           <form id="adminHddForm" class="crud-form">
             <input type="hidden" id="adminHddId" />
             <div class="crud-grid-3">
@@ -184,7 +184,7 @@
         </div>
 
         <!-- Tab 3: Riwayat Order -->
-        <div id="tabOrders" class="tab-panel hidden">
+        <div data-panel="orders" class="tab-panel hidden">
           <div class="panel-header" style="margin-bottom: 10px;">
             <p class="muted">Daftar ID Order yang masuk dari pemesan.</p>
             <button type="button" id="refreshOrdersBtn" class="btn btn-secondary btn-xs">Refresh</button>
@@ -193,7 +193,7 @@
         </div>
 
         <!-- Tab 4: Security & Email SMTP -->
-        <div id="tabSecurity" class="tab-panel hidden">
+        <div data-panel="security" class="tab-panel hidden">
           <form id="adminSmtpForm" class="crud-form" style="margin-bottom: 14px;">
             <h4 style="margin-bottom: 6px; font-size: 0.92rem;">Pengaturan Kirim Email Otomatis (Gmail SMTP)</h4>
             <p class="muted" style="margin-bottom: 10px; font-size: 0.78rem;">
@@ -233,7 +233,5 @@
       </div>
     </section>
   </main>
-
-  <script src="/js/admin.js?v=36"></script>
 </body>
 </html>

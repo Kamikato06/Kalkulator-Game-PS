@@ -1,18 +1,21 @@
 {
   "name": "kazugames-ps4-calculator",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Full-stack PS4 Game Catalog, External HDD Capacity Calculator & Order Management System powered by Rust Serverless on Vercel.",
+  "type": "module",
+  "description": "Full-stack PS4 Game Catalog, External HDD Capacity Calculator & Order Management System powered by Laravel for Rust on Vercel.",
   "scripts": {
     "build": "node scripts/build.js",
     "dev": "node scripts/dev.js",
-    "dev:static": "node scripts/dev.js --static"
+    "dev:static": "node scripts/dev.js --static",
+    "test": "cargo test"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.12.0"
   },
   "keywords": [
     "rust",
+    "laravel",
     "vercel",
     "serverless",
     "supabase",

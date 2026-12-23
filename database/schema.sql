@@ -94,10 +94,24 @@ alter table public.smtp_config enable row level security;
 alter table public.app_settings enable row level security;
 alter table public.rate_limits enable row level security;
 
-revoke all on table public.games from anon, authenticated;
-revoke all on table public.harddisks from anon, authenticated;
-revoke all on table public.orders from anon, authenticated;
-revoke all on table public.admin_config from anon, authenticated;
-revoke all on table public.smtp_config from anon, authenticated;
-revoke all on table public.app_settings from anon, authenticated;
-revoke all on table public.rate_limits from anon, authenticated;
+-- Laravel's record of the migrations that ran. It doesn't exist when this file is run by hand.
+alter table if exists public.migrations enable row level security;
+
+-- The Data API roles exist only on Supabase, not on a plain PostgreSQL server.
+do $$
+begin
+  if exists (select from pg_roles where rolname = 'anon')
+    and exists (select from pg_roles where rolname = 'authenticated')
+  then
+    revoke all on table
+      public.games,
+      public.harddisks,
+      public.orders,
+      public.admin_config,
+      public.smtp_config,
+      public.app_settings,
+      public.rate_limits
+    from anon, authenticated;
+  end if;
+end
+$$;
