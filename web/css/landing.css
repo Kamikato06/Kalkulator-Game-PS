@@ -90,7 +90,22 @@ body:has(#landingView:not(.view-hidden-pip-safe)) .background-shapes { opacity: 
 .mini-dashboard {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  gap: 24px;
+}
+
+.mini-dashboard .stat-box {
+  justify-content: center;
+  padding: 24px;
+  border: var(--border);
+  box-shadow: var(--shadow-lifted);
+}
+
+.mini-dashboard .stat-label { font-size: var(--text-md); }
+
+.mini-dashboard .stat-value {
+  font-size: clamp(1.3rem, 2.1vw, 1.9rem);
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 /* Like stickers that were put on by hand. */
@@ -272,7 +287,7 @@ body:has(#landingView:not(.view-hidden-pip-safe)) .background-shapes { opacity: 
 .landing-video-wrap {
   border: var(--border);
   border-radius: var(--radius);
-  box-shadow: 10px 10px 0 var(--cross);
+  box-shadow: var(--shadow-lifted);
   overflow: hidden;
   background: #000;
 }
@@ -505,7 +520,10 @@ body:has(#landingView:not(.view-hidden-pip-safe)) .background-shapes { opacity: 
 @media (max-width: 860px) {
   .landing-nav { display: none; }
   .landing-wrap { gap: 56px; padding-top: 24px; padding-bottom: 56px; }
-  .mini-dashboard { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .mini-dashboard { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .mini-dashboard .stat-box { padding: clamp(14px, 3vw, 24px); }
+  .mini-dashboard .stat-label { font-size: var(--text-sm); }
+  .mini-dashboard .stat-value { font-size: clamp(1.25rem, 4vw, 1.9rem); }
   .landing-cards,
   .tutorial,
   .faq { grid-template-columns: minmax(0, 1fr); gap: 16px; }
