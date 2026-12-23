@@ -8,6 +8,7 @@ const root = document.documentElement;
 
 /** Makes every `.theme-toggle` button switch the theme, including those that are added later. */
 export function initTheme() {
+  matchBrowserBar();
   document.addEventListener("click", (event) => {
     if (event.target.closest(".theme-toggle")) transitionView(toggle, event);
   });
@@ -16,4 +17,11 @@ export function initTheme() {
 function toggle() {
   root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
   save(KEY, root.dataset.theme);
+  matchBrowserBar();
+}
+
+/** Gives the phone browser's own bar the color of the topbar. */
+function matchBrowserBar() {
+  const topbar = document.querySelector(".topbar");
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(topbar).backgroundColor;
 }

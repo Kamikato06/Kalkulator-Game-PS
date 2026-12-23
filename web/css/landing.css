@@ -27,6 +27,9 @@ body:has(#landingView:not(.view-hidden-pip-safe)) .background-shapes { opacity: 
 
 .landing-nav a:hover { rotate: -3deg; background: var(--warning); color: var(--on-tone); }
 
+/* The topbar is already yellow here. */
+:root[data-theme="light"] .landing-nav a:hover { background: var(--surface); }
+
 .section-head { max-width: 620px; margin-bottom: 28px; }
 
 .section-head h2,

@@ -30,9 +30,8 @@
   --on-tone: #1e1b29;
 }
 
-/* The dark theme. The topbar always has it, because the logo needs a dark backdrop. */
-:root,
-.topbar {
+/* The dark theme. */
+:root {
   color-scheme: dark;
 
   --bg: #1c1a2e;
@@ -182,6 +181,12 @@ main:focus { outline: none; } /* Only the place where reading continues. */
   position: sticky;
   top: 0;
   z-index: var(--z-topbar);
+}
+
+:root[data-theme="light"] .topbar {
+  --muted: var(--on-tone);
+  background: var(--warning);
+  border-bottom: var(--border);
 }
 
 .topbar-inner {

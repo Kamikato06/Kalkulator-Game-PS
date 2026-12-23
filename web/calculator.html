@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#282543" />
   <meta name="description" content="Cari game PS4, hitung total ukurannya, dan cek sisa ruang Harddisk External Anda sebelum memesan." />
-  <title>Daftar Game &amp; Kalkulator — KazuGames</title>
+  <title>Kalkulator &amp; Daftar Game — KazuGames</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -49,16 +49,16 @@
 
     <!-- Mobile 2-Slide Indicator -->
     <div id="mobileTabs" class="mobile-slide-tabs container" role="tablist" aria-label="Bagian halaman">
-      <button type="button" id="catalogTab" class="key mobile-tab-btn" role="tab" aria-selected="true" aria-controls="catalogPanel">1. Daftar Game</button>
-      <button type="button" id="calculatorTab" class="key mobile-tab-btn" role="tab" aria-selected="false" aria-controls="calculatorPanel" tabindex="-1">2. Kalkulator (<span id="mobileTabCount">0</span>)</button>
+      <button type="button" id="calculatorTab" class="key mobile-tab-btn" role="tab" aria-selected="true" aria-controls="calculatorPanel">1. Kalkulator (<span id="mobileTabCount">0</span>)</button>
+      <button type="button" id="catalogTab" class="key mobile-tab-btn" role="tab" aria-selected="false" aria-controls="catalogPanel" tabindex="-1">2. Daftar Game</button>
     </div>
   </header>
 
   <main id="calculatorMain" class="container main-wrap" tabindex="-1">
-    <h1 class="sr-only">Daftar Game PS4 &amp; Kalkulator Ukuran</h1>
+    <h1 class="sr-only">Kalkulator Ukuran &amp; Daftar Game PS4</h1>
     <div class="slides-viewport">
       <div class="main-grid" id="slidesTrack">
-        <!-- Slide 1: Game Catalog -->
+        <!-- Game Catalog: the left column, and the second slide on phones -->
         <section id="catalogPanel" class="panel catalog-panel" aria-labelledby="catalogTitle">
           <div class="panel-header" data-reveal="left" style="--reveal-delay: 80ms;">
             <div>
@@ -101,7 +101,7 @@
           <nav id="paginationBar" class="pagination-bar hidden" data-reveal="left" style="--reveal-delay: 80ms;" aria-label="Navigasi Halaman Game"></nav>
         </section>
 
-        <!-- Slide 2: Size Calculator & Order Form -->
+        <!-- Size Calculator & Order Form: the right column, and the first slide on phones -->
         <section id="calculatorPanel" class="panel calculator-panel" aria-labelledby="calculatorTitle">
           <div class="panel-header" data-reveal="left" style="--reveal-delay: 80ms;">
             <div>
@@ -237,7 +237,7 @@
   <!-- Floats on phones: the button to the other slide, and the undo notice above it -->
   <div id="floatingDock" class="floating-dock">
     <button type="button" id="mobileSlideFab" class="key mobile-fab">
-      <span id="mobileFabText">Kalkulator (0 Game • 0.0 GB) →</span>
+      <span id="mobileFabText">Daftar Game →</span>
     </button>
   </div>
 

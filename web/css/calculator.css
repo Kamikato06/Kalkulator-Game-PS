@@ -421,19 +421,23 @@
 
   .main-grid { display: block; }
 
-  .main-grid:not(.slide-calc) .calculator-panel,
-  .main-grid.slide-calc .catalog-panel {
+  .main-grid:not(.slide-catalog) .catalog-panel,
+  .main-grid.slide-catalog .calculator-panel {
     display: none;
   }
-
-  .catalog-panel { animation: slideFromLeft 0.45s var(--glide); }
 
   .calculator-panel {
     position: static;
     max-height: none;
     overflow: visible;
-    animation: slideFromRight 0.45s var(--glide);
+    animation: slideFromLeft 0.45s var(--glide);
   }
+
+  .catalog-panel { animation: slideFromRight 0.45s var(--glide); }
+
+  /* The columns are the other way around on wide screens, where the HTML sets these. */
+  .calculator-panel [data-reveal] { --reveal-from: translate3d(-56px, 0, 0) rotate(-1.5deg); }
+  .catalog-panel [data-reveal] { --reveal-from: translate3d(56px, 0, 0) rotate(1.5deg); }
 
   @keyframes slideFromLeft {
     from { opacity: 0; transform: translateX(-70px); }

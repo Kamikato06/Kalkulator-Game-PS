@@ -6,7 +6,7 @@ import { byId } from "../shared/dom.js";
 import { replayReveal } from "../shared/reveal.js";
 
 const CALCULATOR_PATH = "/kalkulator";
-const CALCULATOR_TITLE = "Daftar Game & Kalkulator — KazuGames";
+const CALCULATOR_TITLE = "Kalkulator & Daftar Game — KazuGames";
 const LANDING_TITLE = document.title;
 
 const landingView = byId("landingView");
