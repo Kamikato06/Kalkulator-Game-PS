@@ -5,14 +5,8 @@ import { onCatalogChange } from "../shared/selection.js";
 import { WALL, findGames } from "./featured-games.js";
 
 const wall = byId("coverWall");
-const pauseButton = byId("pauseWallBtn");
 
 export function initCoverWall() {
-  pauseButton.addEventListener("click", () => {
-    const isPaused = wall.classList.toggle("is-paused");
-    pauseButton.textContent = isPaused ? "Jalankan Animasi" : "Jeda Animasi";
-  });
-
   // Loads the covers shortly before the visitor scrolls to them.
   const observer = new IntersectionObserver(
     ([{ isIntersecting }]) => {
