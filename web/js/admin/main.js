@@ -1,13 +1,19 @@
+import { initMotion } from "../motion/main.js";
+import { initTheme } from "../shared/theme.js";
 import { initAuth } from "./auth.js";
 import { loadCatalog } from "./catalog.js";
 import { initGames } from "./games.js";
 import { initHarddisks } from "./harddisks.js";
 import { initMaintenance, loadMaintenance } from "./maintenance.js";
 import { initOrders, loadOrders } from "./orders.js";
+import { initPasswordFields } from "./password-fields.js";
 import { initSecurity, loadSmtp } from "./security.js";
-import { initTabs } from "./tabs.js";
+import { initAdminTabs } from "./tabs.js";
 
-initTabs();
+initTheme();
+initMotion();
+initPasswordFields();
+initAdminTabs();
 initGames();
 initHarddisks();
 initOrders();

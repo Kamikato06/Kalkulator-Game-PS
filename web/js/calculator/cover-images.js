@@ -18,5 +18,5 @@ export async function findCover(game, frame) {
       return; // Tries again the next time the game shows.
     }
   }
-  if (covers[game.name]) showThumbnail(frame, covers[game.name], game.name);
+  if (covers[game.name]) showThumbnail(frame, covers[game.name]);
 }

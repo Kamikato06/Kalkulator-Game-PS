@@ -1,10 +1,16 @@
+import { countTo } from "../motion/count.js";
+import { updateList } from "../motion/list.js";
+import { announce } from "../shared/announce.js";
 import { gameSize, searchGames } from "../shared/catalog.js";
-import { byId, element, escapeHtml } from "../shared/dom.js";
+import { button, byId, element, escapeHtml } from "../shared/dom.js";
 import { createThumbnail } from "../shared/game-thumbnail.js";
+import { genreTags } from "../shared/genre-tags.js";
 import { paginate, renderPagination } from "../shared/pagination.js";
 import { revealIn } from "../shared/reveal.js";
+import { allGames, isSelected, onCatalogChange, onSelectionChange, toggleGame } from "../shared/selection.js";
 import { findCover } from "./cover-images.js";
-import { allGames, isSelected, onCatalogChange, onSelectionChange, toggleGame } from "./state.js";
+import { chosenGenre, hasChosenGenre, initGenreFilter } from "./genre-filter.js";
+import { celebratePick } from "./pick-effect.js";
 import { isMobile } from "./viewport.js";
 
 const PAGE_SIZE = 18;
@@ -35,9 +41,11 @@ export function initCatalog() {
     searchTimer = setTimeout(renderFirstPage, SEARCH_DELAY_MS);
   });
   sortSelect.addEventListener("change", renderFirstPage);
+  initGenreFilter(renderFirstPage);
 
   onCatalogChange(() => {
-    byId("catalogTotalCount").textContent = allGames().length;
+    grid.removeAttribute("aria-busy");
+    countTo(byId("catalogTotalCount"), allGames().length);
     render();
   });
   onSelectionChange((toggledGame) => {
@@ -49,13 +57,30 @@ export function initCatalog() {
   });
 }
 
-export function showCatalogError(message) {
-  grid.replaceChildren(emptyState(`Gagal memuat database game (${escapeHtml(message)}).`));
+export function showCatalogLoading() {
+  grid.setAttribute("aria-busy", "true");
+  grid.replaceChildren(...Array.from({ length: PAGE_SIZE }, () => element("div", "game-skeleton")));
+}
+
+export function showCatalogError(message, retry) {
+  const text = `Gagal memuat database game (${message}).`;
+  grid.removeAttribute("aria-busy");
+  grid.replaceChildren(emptyState(`${text} Periksa koneksi internet Anda.`, "Coba Lagi", retry));
+  announce(text);
 }
 
 function renderFirstPage() {
   currentPage = 1;
   render();
+  announce(`${matchingGames().length} game ditemukan.`);
+}
+
+const matchingGames = () => searchGames(allGames().filter(hasChosenGenre), searchInput.value);
+
+function clearSearch() {
+  searchInput.value = "";
+  renderFirstPage();
+  searchInput.focus();
 }
 
 function goToPage(page) {
@@ -63,33 +88,43 @@ function goToPage(page) {
   const direction = page > currentPage ? "next" : "prev";
   currentPage = page;
   render(direction);
-  if (isMobile()) grid.closest(".catalog-panel").scrollIntoView({ behavior: "smooth" });
+  if (isMobile()) grid.closest(".catalog-panel").scrollIntoView();
 }
 
 /** `direction` is set when the visitor turns the page, which slides the cards in. */
 function render(direction) {
-  const games = searchGames(allGames(), searchInput.value).sort(SORT_ORDERS[sortSelect.value]);
+  const games = matchingGames().sort(SORT_ORDERS[sortSelect.value]);
   const view = paginate(games, currentPage, PAGE_SIZE);
   currentPage = view.page;
 
   grid.classList.remove("page-anim-next", "page-anim-prev");
   renderPagination(paginationBar, view, goToPage);
   if (view.items.length === 0) {
-    grid.replaceChildren(emptyState("Tidak ada game yang cocok."));
+    const query = searchInput.value.trim();
+    const kind = chosenGenre() ? `game ${chosenGenre()}` : "game";
+    updateList(grid, [
+      emptyState(
+        `Tidak ada ${kind} yang cocok dengan “${query}”. Coba kata yang lebih pendek, atau nomor gamenya.`,
+        "Hapus Pencarian",
+        clearSearch
+      )
+    ]);
     return;
   }
 
-  grid.replaceChildren(
-    ...view.items.map((game, index) => {
-      const card = createCard(game);
-      animateCard(card, index, direction);
-      return card;
-    })
-  );
+  const cards = view.items.map((game, index) => {
+    const card = createCard(game);
+    animateCard(card, index, direction);
+    return card;
+  });
   if (direction) {
+    grid.replaceChildren(...cards);
     grid.classList.add(`page-anim-${direction}`);
-  } else if (!hasRevealedCards) {
+  } else if (hasRevealedCards) {
+    updateList(grid, cards);
+  } else {
     hasRevealedCards = true;
+    grid.replaceChildren(...cards);
     revealIn(grid);
   }
 }
@@ -102,6 +137,7 @@ function createCard(game) {
       <div class="game-title">${escapeHtml(game.name)}</div>
       <div class="game-check"></div>
     </div>
+    ${genreTags(game)}
     <div class="game-meta">
       <span class="badge">#${game.no || "-"}</span>
       <span class="size-pill">${escapeHtml(gameSize(game))}</span>
@@ -111,16 +147,21 @@ function createCard(game) {
   if (!game.imageUrl) findCover(game, thumbnail);
   card.prepend(thumbnail);
 
-  card.dataset.gameId = game.id;
+  card.dataset.key = game.id;
+  card.dataset.tilt = "";
   card.tabIndex = 0;
   card.setAttribute("role", "checkbox");
   markSelected(card, isSelected(game));
 
-  card.addEventListener("click", () => toggleGame(game));
+  const toggle = () => {
+    if (!isSelected(game)) celebratePick(card);
+    toggleGame(game);
+  };
+  card.addEventListener("click", toggle);
   card.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
-    toggleGame(game);
+    toggle();
   });
   return card;
 }
@@ -137,13 +178,13 @@ function animateCard(card, index, direction) {
     return;
   }
 
-  card.dataset.reveal = index % 2 === 0 ? "left" : "right";
+  card.dataset.reveal = "up";
   card.style.setProperty("--reveal-delay", `${step * 45}ms`);
   if (hasRevealedCards) card.classList.add("is-revealed", "reveal-done");
 }
 
 function updateCard(game) {
-  const card = grid.querySelector(`[data-game-id="${CSS.escape(game.id)}"]`);
+  const card = grid.querySelector(`[data-key="${CSS.escape(game.id)}"]`);
   if (!card) return;
 
   card.classList.add("reveal-done", "is-pressing");
@@ -157,8 +198,9 @@ function markSelected(card, selected) {
   card.querySelector(".game-check").textContent = selected ? "✓" : "";
 }
 
-function emptyState(html) {
-  const message = element("div", "empty-state", html);
-  message.style.gridColumn = "1 / -1";
+/** Explains why there are no games, with a button that helps. */
+function emptyState(text, action, onClick) {
+  const message = element("div", "empty-state", `<p>${escapeHtml(text)}</p>`);
+  message.append(button("btn btn-sm", action, onClick));
   return message;
 }

@@ -1,9 +1,13 @@
+import { countTo } from "../motion/count.js";
+import { updateList } from "../motion/list.js";
 import { gameSize, searchGames } from "../shared/catalog.js";
-import { button, byId, element, escapeHtml } from "../shared/dom.js";
+import { button, byId, element, escapeHtml, whileBusy } from "../shared/dom.js";
 import { createThumbnail } from "../shared/game-thumbnail.js";
+import { genreTags } from "../shared/genre-tags.js";
 import { paginate, renderPagination } from "../shared/pagination.js";
 import { deleteItem, games, onCatalogChange, saveItem } from "./catalog.js";
 import { cover, initCoverField, setCover } from "./cover-field.js";
+import { genres, initGenreField, setGenres } from "./genre-field.js";
 import { showError, showSuccess } from "./message.js";
 
 const PAGE_SIZE = 50;
@@ -22,6 +26,7 @@ let currentPage = 1;
 
 export function initGames() {
   initCoverField();
+  initGenreField();
   form.addEventListener("submit", submit);
   cancelButton.addEventListener("click", resetForm);
   searchInput.addEventListener("input", () => {
@@ -35,12 +40,12 @@ function render() {
   const view = paginate(searchGames(games(), searchInput.value), currentPage, PAGE_SIZE);
   currentPage = view.page;
 
-  byId("dashGameCount").textContent = games().length;
-  byId("adminGameList").replaceChildren(...(view.items.length > 0 ? view.items.map(createCard) : [emptyState()]));
+  countTo(byId("dashGameCount"), games().length);
+  updateList(byId("adminGameList"), view.items.length > 0 ? view.items.map(createCard) : [element("div", "empty-state", "Tidak ada game ditemukan.")]);
   renderPagination(byId("adminPaginationBar"), view, (page) => {
     currentPage = page;
     render();
-    searchInput.scrollIntoView({ behavior: "smooth", block: "start" });
+    searchInput.scrollIntoView({ block: "start" });
   });
 }
 
@@ -51,6 +56,7 @@ function createCard(game) {
     `<div class="game-card-top">
       <div class="game-title">${escapeHtml(game.name)}</div>
     </div>
+    ${genreTags(game)}
     <div class="game-meta">
       <span class="badge">#${game.no || "-"}</span>
       <span class="size-pill">${escapeHtml(gameSize(game))}</span>
@@ -58,18 +64,14 @@ function createCard(game) {
   );
   const actions = element("div", "admin-card-actions");
   actions.append(
-    button("btn btn-secondary btn-xs", "Edit", () => edit(game)),
-    button("btn btn-ghost btn-xs text-danger", "Hapus", () => remove(game))
+    button("btn btn-xs", "Edit", () => edit(game)),
+    button("btn btn-xs btn-danger", "Hapus", () => remove(game))
   );
+  card.dataset.key = game.id;
+  card.dataset.tilt = "";
   card.prepend(createThumbnail(game));
   card.append(actions);
   return card;
-}
-
-function emptyState() {
-  const message = element("div", "empty-state", "Tidak ada game ditemukan.");
-  message.style.gridColumn = "1 / -1";
-  return message;
 }
 
 function edit(game) {
@@ -80,9 +82,10 @@ function edit(game) {
   sizeInput.value = isUnderOneGB ? Math.round(game.sizeGB * MB_PER_GB) : game.sizeGB;
   unitSelect.value = isUnderOneGB ? "MB" : "GB";
   setCover(game.imageUrl ?? "");
+  setGenres(game.genres ?? []);
   submitButton.textContent = "Simpan Perubahan";
   cancelButton.classList.remove("hidden");
-  form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  form.scrollIntoView({ block: "nearest" });
   nameInput.focus();
 }
 
@@ -90,6 +93,7 @@ function resetForm() {
   form.reset();
   idInput.value = "";
   setCover("");
+  setGenres([]);
   submitButton.textContent = "+ Tambah Game";
   cancelButton.classList.add("hidden");
 }
@@ -101,20 +105,22 @@ async function submit(event) {
     name: nameInput.value.trim(),
     size: sizeInput.valueAsNumber,
     unit: unitSelect.value,
-    imageUrl: cover()
+    imageUrl: cover(),
+    genres: genres()
   };
   const draft = {
     no: games().find((game) => game.id === id)?.no ?? nextNumber(),
     name: payload.name,
     sizeGB: payload.unit === "MB" ? payload.size / MB_PER_GB : payload.size,
     displaySize: `${payload.size} ${payload.unit}`,
-    imageUrl: payload.imageUrl
+    imageUrl: payload.imageUrl,
+    genres: payload.genres
   };
-  resetForm();
 
   try {
-    await saveItem("games", id, { draft, payload, position: "start" });
-    showSuccess(id ? "Nama & ukuran game berhasil diperbarui." : "Game baru ditambahkan.");
+    await whileBusy(submitButton, () => saveItem("games", id, { draft, payload, position: "start" }));
+    if (idInput.value === id) resetForm(); // Otherwise the admin is already editing another game.
+    showSuccess(id ? "Data game berhasil diperbarui." : "Game baru ditambahkan.");
   } catch (error) {
     showError(error);
   }

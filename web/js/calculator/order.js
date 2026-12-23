@@ -1,5 +1,5 @@
 import { gameSize } from "../shared/catalog.js";
-import { chosenHarddisk, selectedGames, usage } from "./state.js";
+import { chosenHarddisk, selectedGames, usage } from "../shared/selection.js";
 
 const ID_CHARACTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 

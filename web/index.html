@@ -3,13 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#282543" />
+  <meta name="description" content="Pilih game PS4 dari ribuan judul, hitung otomatis apakah muat di Harddisk External Anda, lalu kirim list pesanan ke seller." />
   <title>KazuGames — Katalog Game PS4 &amp; Kalkulator Harddisk External</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>document.documentElement.classList.add("reveal-ready");</script>
   <link rel="stylesheet" href="https://vjs.zencdn.net/8.16.1/video-js.css" />
+  <script src="/js/theme-boot.js"></script>
   <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/icons.css" />
+  <link rel="stylesheet" href="/css/motion.css" />
   <link rel="stylesheet" href="/css/catalog.css" />
   <link rel="stylesheet" href="/css/calculator.css" />
   <link rel="stylesheet" href="/css/landing.css" />
@@ -18,36 +23,101 @@
   <script type="module" src="/js/landing/main.js"></script>
 </head>
 <body>
-  <div id="maintenanceOverlay" class="maintenance-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="maintTitle">
+  <div id="maintenanceOverlay" class="maintenance-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="maintTitle" tabindex="-1">
     <div class="maintenance-card">
-      <span class="maintenance-badge">⚠️ Pemberitahuan</span>
-      <h2 id="maintTitle">Sedang Maintanance</h2>
-      <p>web ini sedang dalam perbaikan, mohon tunggu sebentar</p>
+      <span class="maintenance-badge">Pemberitahuan</span>
+      <h2 id="maintTitle">Sedang Maintenance</h2>
+      <p>Web ini sedang dalam perbaikan, mohon tunggu sebentar.</p>
     </div>
   </div>
   <div id="landingView">
-  <header class="topbar" data-reveal="left">
+  <a href="#landingMain" class="skip-link">Langsung ke konten</a>
+  <header class="topbar" data-reveal="down">
     <div class="container topbar-inner">
       <div class="brand">
-        <img src="/img/logo.png" alt="KAZU_GAME" class="brand-logo-large" />
+        <img src="/img/logo.png" alt="KAZU_GAME" class="brand-logo-large" width="1024" height="767" />
       </div>
+      <nav class="landing-nav" aria-label="Bagian halaman">
+        <a href="#steps">Cara Pesan</a>
+        <a href="#tutorial">Tutorial</a>
+        <a href="#faq">FAQ</a>
+      </nav>
       <div class="topbar-right">
-        <a href="https://wa.me/6287848238488" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm">
-          <svg class="wa-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M20.5 11.8C20.5 16.5 16.7 20.3 12 20.3C10.5 20.3 9.1 19.9 7.9 19.2L3.5 20.5L4.8 16.2C4 14.9 3.5 13.4 3.5 11.8C3.5 7.1 7.3 3.3 12 3.3C16.7 3.3 20.5 7.1 20.5 11.8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M9.4 8.9C9.2 8.5 9 8.5 8.8 8.5H8.3C8.1 8.5 7.8 8.6 7.6 8.9C7.4 9.2 6.8 9.7 6.8 10.8C6.8 11.9 7.6 13 7.7 13.1C7.8 13.3 9.3 15.6 11.6 16.5C13.5 17.3 13.9 17.1 14.3 17.1C14.7 17.1 15.6 16.6 15.8 16.1C16 15.6 16 15.1 15.9 15C15.9 14.9 15.7 14.8 15.4 14.7C15.1 14.5 13.9 14 13.7 13.9C13.5 13.8 13.3 13.8 13.1 14C13 14.3 12.5 14.8 12.3 15C12.2 15.1 12 15.1 11.7 15C11.4 14.9 10.6 14.6 9.6 13.7C8.8 13 8.3 12.2 8.2 11.9C8.1 11.7 8.2 11.5 8.3 11.4C8.4 11.3 8.6 11.1 8.7 10.9C8.8 10.7 8.9 10.6 9 10.4C9.1 10.2 9 10 9 9.9C8.9 9.8 9.6 9.3 9.4 8.9Z" fill="currentColor"/>
-          </svg>
+        <a href="https://wa.me/6287848238488" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm" aria-label="Tanya CS lewat WhatsApp">
+          <span class="icon icon-whatsapp" aria-hidden="true"></span>
           <span>Tanya CS</span>
         </a>
+        <button type="button" class="btn btn-sm theme-toggle" aria-label="Ganti tema terang atau gelap">
+          <span class="icon icon-sun" aria-hidden="true"></span>
+          <span class="icon icon-moon" aria-hidden="true"></span>
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="container landing-wrap">
+  <main id="landingMain" class="container landing-wrap" tabindex="-1">
     <section class="landing-hero">
-      <span class="hero-pill" data-reveal="left" style="--reveal-delay: 120ms;">Katalog Game PS4 &amp; Kalkulator Storage</span>
-      <h2 data-reveal="right" style="--reveal-delay: 200ms;">Pilih List Game PS4 &amp; Hitung Kapasitas Harddisk External dengan Mudah</h2>
-      <div class="landing-video-wrap" data-reveal="left" style="--reveal-delay: 280ms;">
+      <h1 id="heroTitle" data-reveal="up">Pilih <mark>Game PS4</mark> Favorit, Langsung Tahu <mark>Muat</mark> atau Tidak</h1>
+      <p class="hero-lead" data-reveal="up" style="--reveal-delay: 160ms;">Klik gamenya, total ukurannya dihitung otomatis. Kalau sudah pas dengan Harddisk External Anda, kirim list-nya ke seller.</p>
+      <div class="landing-cta" data-reveal="up" style="--reveal-delay: 260ms;">
+        <a href="/kalkulator" class="btn btn-primary btn-lg">Mulai Pilih Game <span class="btn-arrow">→</span></a>
+        <a href="#tutorial" class="btn btn-lg">Lihat Tutorial</a>
+      </div>
+
+      <div class="wall-frame"><div id="coverWall" class="cover-wall" aria-hidden="true"></div></div>
+      <button type="button" id="pauseWallBtn" class="btn btn-sm">Jeda Animasi</button>
+    </section>
+
+    <section class="mini-dashboard" aria-label="Ringkasan Katalog">
+      <div class="stat-box" data-tilt data-reveal="left" style="--reveal-delay: 420ms;">
+        <span class="stat-label">Koleksi Game PS4</span>
+        <strong id="landGameCount" class="stat-value">3.030+ Game</strong>
+      </div>
+      <div class="stat-box" data-tilt data-reveal="right" style="--reveal-delay: 500ms;">
+        <span class="stat-label">Syarat Firmware</span>
+        <strong class="stat-value">Minimal HEN 9.00</strong>
+      </div>
+      <div class="stat-box" data-tilt data-reveal="left" style="--reveal-delay: 580ms;">
+        <span class="stat-label">Kalkulasi Otomatis</span>
+        <strong class="stat-value">Real-time GB &amp; TB</strong>
+      </div>
+      <div class="stat-box" data-tilt data-reveal="right" style="--reveal-delay: 660ms;">
+        <span class="stat-label">Konfirmasi Order</span>
+        <strong class="stat-value">ID Order Khusus (KZ-...)</strong>
+      </div>
+    </section>
+
+    <section id="steps" aria-labelledby="stepsTitle">
+      <div class="section-head" data-reveal="up">
+        <h2 id="stepsTitle">Tiga Langkah Sampai Pesan</h2>
+      </div>
+      <ol class="landing-cards">
+        <li class="landing-card" data-tilt data-reveal="left" style="--reveal-delay: 80ms;">
+          <div class="step-scene scene-pick" aria-hidden="true"><i></i><i></i><i></i></div>
+          <h3><span class="step-number">1</span>Pilih Game Favorit</h3>
+          <p>Cari berdasarkan judul atau nomor urut, lalu klik untuk memasukkannya ke daftar pilihan Anda.</p>
+        </li>
+        <li class="landing-card" data-tilt data-reveal="up" style="--reveal-delay: 200ms;">
+          <div class="step-scene scene-fill" aria-hidden="true"><i></i></div>
+          <h3><span class="step-number">2</span>Cek Kapasitasnya</h3>
+          <p>Total ukuran dan sisa ruang Harddisk External PS4 Anda (500 GB / 1 TB) langsung terlihat.</p>
+        </li>
+        <li class="landing-card" data-tilt data-reveal="right" style="--reveal-delay: 320ms;">
+          <div class="step-scene scene-ticket" aria-hidden="true"><i>KZ-...</i></div>
+          <h3><span class="step-number">3</span>Kirim &amp; Dapat ID Order</h3>
+          <p>Isi nama &amp; nomor telepon/WA, kirim list pesanan, dan simpan ID Order untuk konfirmasi ke seller.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="tutorial" class="tutorial" aria-labelledby="tutorialTitle">
+      <div class="section-head" data-reveal="left">
+        <h2 id="tutorialTitle">Masih Bingung? Tonton Caranya</h2>
+        <p>Video ini menunjukkan cara memakai web dari awal sampai list terkirim.</p>
+        <ul class="tutorial-tips">
+        </ul>
+      </div>
+      <div class="landing-video-wrap" data-reveal="pop">
         <video
           id="tutorVideo"
           class="video-js vjs-big-play-centered vjs-fluid"
@@ -59,48 +129,49 @@
           Browser Anda tidak mendukung pemutar video HTML5.
         </video>
       </div>
-      <div class="landing-cta" data-reveal="right" style="--reveal-delay: 360ms;">
-        <a href="/kalkulator" class="btn btn-primary">Mulai Pilih Game &amp; Hitung Ukuran →</a>
+    </section>
+
+    <section id="faq" class="faq" aria-labelledby="faqTitle">
+      <div class="section-head" data-reveal="left">
+        <h2 id="faqTitle">Yang Sering Ditanyakan</h2>
+        <p>Pertanyaan lain? <a href="https://wa.me/6287848238488" target="_blank" rel="noopener noreferrer">Tanya CS lewat WhatsApp</a>.</p>
+      </div>
+      <div data-reveal="up">
+        <details class="faq-item">
+          <summary>Apa syarat PS4 saya?<span class="icon icon-chevron" aria-hidden="true"></span></summary>
+          <p>Firmware minimal HEN 9.00. Kalau ragu, tanyakan dulu ke CS lewat WhatsApp.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Kenapa kapasitas harddisk lebih kecil dari yang tertulis?<span class="icon icon-chevron" aria-hidden="true"></span></summary>
+          <p>Harddisk 500 GB tidak pernah bisa diisi penuh 500 GB. Kalkulator memakai kapasitas efektifnya, jadi yang dihitung adalah ruang yang benar-benar bisa dipakai untuk game.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Kalau halaman ditutup, apakah pilihan game saya hilang?<span class="icon icon-chevron" aria-hidden="true"></span></summary>
+          <p>Tidak. Pilihan Anda tersimpan di browser ini, dan muncul lagi saat Anda kembali.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Untuk apa ID Order?<span class="icon icon-chevron" aria-hidden="true"></span></summary>
+          <p>ID Order (KZ-...) tercatat bersama list Anda. Tunjukkan ke seller supaya pesanan Anda langsung dikenali.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Setelah list terkirim, lalu apa?<span class="icon icon-chevron" aria-hidden="true"></span></summary>
+          <p>Lanjutkan pemesanan lewat Shopee atau TikTok Shop. Tautannya muncul begitu list Anda terkirim.</p>
+        </details>
       </div>
     </section>
 
-    <section class="mini-dashboard" aria-label="Ringkasan Katalog">
-      <div class="dash-card" data-reveal="left" style="--reveal-delay: 420ms;">
-        <span class="dash-label">Koleksi Game PS4</span>
-        <strong id="landGameCount" class="dash-value accent">3.030+ Game</strong>
-      </div>
-      <div class="dash-card" data-reveal="right" style="--reveal-delay: 500ms;">
-        <span class="dash-label">Syarat Firmware</span>
-        <strong class="dash-value">Minimal HEN 9.00</strong>
-      </div>
-      <div class="dash-card" data-reveal="left" style="--reveal-delay: 580ms;">
-        <span class="dash-label">⚡ Kalkulasi Otomatis</span>
-        <strong class="dash-value ok">Real-time GB &amp; TB</strong>
-      </div>
-      <div class="dash-card" data-reveal="right" style="--reveal-delay: 660ms;">
-        <span class="dash-label">🧾 Konfirmasi Order</span>
-        <strong class="dash-value">ID Order Khusus (KZ-...)</strong>
-      </div>
-    </section>
-
-    <section class="landing-cards">
-      <div class="landing-card" data-reveal="left" style="--reveal-delay: 180ms;">
-        <div class="icon">1️⃣</div>
-        <h3>Pilih Game Favorit</h3>
-        <p>Cari game berdasarkan judul atau nomor urut, lalu klik untuk memasukkannya ke daftar pilihan Anda.</p>
-      </div>
-      <div class="landing-card" data-reveal="right" style="--reveal-delay: 280ms;">
-        <div class="icon">2️⃣</div>
-        <h3>Hitung Kapasitas Harddisk External</h3>
-        <p>Total ukuran GB/TB dan sisa ruang Harddisk External PS4 Anda (500 GB / 1 TB) langsung dihitung otomatis.</p>
-      </div>
-      <div class="landing-card" data-reveal="left" style="--reveal-delay: 380ms;">
-        <div class="icon">3️⃣</div>
-        <h3>Kirim Order &amp; Dapat ID</h3>
-        <p>Isi nama &amp; nomor telepon/WA, kirim list pesanan, dan simpan ID Order untuk konfirmasi ke seller.</p>
-      </div>
+    <section class="closing" data-reveal="pop" aria-labelledby="closingTitle">
+      <h2 id="closingTitle">Harddisk Anda Mau Diisi Apa?</h2>
+      <a href="/kalkulator" class="btn btn-lg">Mulai Pilih Game <span class="btn-arrow">→</span></a>
     </section>
   </main>
+
+  <div class="cs-dock">
+    <a href="https://wa.me/6287848238488" target="_blank" rel="noopener noreferrer" class="cs-button" aria-label="Tanya CS lewat WhatsApp">
+      <span class="cs-logo"><span class="icon icon-whatsapp" aria-hidden="true"></span></span>
+      <span class="cs-label">Tanya CS</span>
+    </a>
+  </div>
 
   <footer class="footer">
     <div class="container">

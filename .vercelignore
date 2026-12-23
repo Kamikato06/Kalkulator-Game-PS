@@ -6,3 +6,4 @@
 .env.*
 *.zip
 README.md
+/.claude/

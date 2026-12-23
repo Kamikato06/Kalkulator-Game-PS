@@ -10,10 +10,14 @@ create table if not exists public.games (
   size_gb double precision not null check (size_gb >= 0),
   display_size text not null,
   image_url text,
+  genres jsonb not null default '[]'::jsonb,
   sort_order bigint not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- For databases from before games had genres.
+alter table public.games add column if not exists genres jsonb not null default '[]'::jsonb;
 
 create index if not exists idx_games_sort_order on public.games (sort_order asc, no asc);
 create index if not exists idx_games_no on public.games (no asc);

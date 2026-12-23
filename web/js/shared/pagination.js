@@ -1,4 +1,5 @@
 import { button, element } from "./dom.js";
+import { keepFocus } from "./focus.js";
 
 const GAP = "...";
 
@@ -14,24 +15,30 @@ export function paginate(items, page, pageSize) {
 export function renderPagination(bar, { page, totalPages }, onSelect) {
   bar.classList.toggle("hidden", totalPages <= 1);
 
-  const previous = button("page-btn", "←", () => onSelect(page - 1));
-  previous.setAttribute("aria-label", "Halaman sebelumnya");
+  const previous = pageButton("previous", "← Sebelumnya", () => onSelect(page - 1));
   previous.disabled = page <= 1;
 
-  const next = button("page-btn", "→", () => onSelect(page + 1));
-  next.setAttribute("aria-label", "Halaman berikutnya");
+  const next = pageButton("next", "Berikutnya →", () => onSelect(page + 1));
   next.disabled = page >= totalPages;
 
   const pages = element("div", "pagination-pages");
   pages.append(
-    ...pageNumbers(page, totalPages).map((number) =>
-      number === GAP
-        ? element("span", "page-dots", GAP)
-        : button(`page-btn${number === page ? " active" : ""}`, number, () => onSelect(number))
-    )
+    ...pageNumbers(page, totalPages).map((number) => {
+      if (number === GAP) return element("span", "page-dots", GAP);
+      const link = pageButton(number, number, () => onSelect(number));
+      link.setAttribute("aria-label", `Halaman ${number}`);
+      if (number === page) link.setAttribute("aria-current", "page");
+      return link;
+    })
   );
 
-  bar.replaceChildren(previous, pages, next);
+  keepFocus(bar, () => bar.replaceChildren(previous, pages, next));
+}
+
+function pageButton(key, text, onClick) {
+  const node = button("key page-btn", text, onClick);
+  node.dataset.key = key;
+  return node;
 }
 
 /** The first, last, and nearby pages, such as `1 ... 4 5 6 ... 9`. */

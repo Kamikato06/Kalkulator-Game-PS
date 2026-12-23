@@ -1,6 +1,10 @@
+import { countTo } from "../motion/count.js";
+import { pop, shake } from "../motion/effects.js";
+import { updateList } from "../motion/list.js";
+import { announce } from "../shared/announce.js";
 import { gameSize } from "../shared/catalog.js";
-import { button, byId, element, escapeHtml } from "../shared/dom.js";
-import { showCalculatorSlide } from "./mobile-slides.js";
+import { button, byId, element, escapeHtml, icon } from "../shared/dom.js";
+import { keepFocus } from "../shared/focus.js";
 import {
   allHarddisks,
   chooseHarddisk,
@@ -11,20 +15,39 @@ import {
   selectedGames,
   toggleGame,
   usage
-} from "./state.js";
+} from "../shared/selection.js";
+import { offerUndo } from "../shared/undo-toast.js";
+import { showCalculatorSlide } from "./mobile-slides.js";
 import { isMobile } from "./viewport.js";
 
 const NEARLY_FULL_PERCENT = 85;
 const TOPBAR_HEIGHT = 72;
 
+const inGB = (size) => `${size.toFixed(2)} GB`;
+
+const presets = byId("harddiskPresets");
 const progress = byId("storageProgress");
 const warning = byId("storageWarning");
 
 export function initSummary() {
-  byId("clearSelectedBtn").addEventListener("click", clearSelection);
-  warning.addEventListener("animationend", () => warning.classList.remove("is-shaking"));
+  byId("clearSelectedBtn").addEventListener("click", clearGames);
   onCatalogChange(render);
-  onSelectionChange(render);
+  onSelectionChange(() => {
+    render();
+    announceUsage();
+  });
+}
+
+function clearGames() {
+  const { count } = usage();
+  if (count === 0) return;
+  offerUndo(`${count} game dihapus dari daftar.`, clearSelection());
+}
+
+function announceUsage() {
+  const { count, totalGB, remainingGB } = usage();
+  const remaining = remainingGB < 0 ? `kurang ${inGB(-remainingGB)}` : `sisa ${inGB(remainingGB)}`;
+  announce(`${count} game dipilih, total ${inGB(totalGB)}, ${remaining}.`);
 }
 
 /** Scrolls to the warning that the games don't fit, and shakes it. */
@@ -34,18 +57,12 @@ export function remindOfFullStorage() {
   const isVisible = !isMobile() && top >= TOPBAR_HEIGHT && bottom <= innerHeight - 20;
 
   if (isVisible) {
-    shakeWarning();
+    shake(warning);
     return;
   }
   if (isMobile()) showCalculatorSlide();
-  card.scrollIntoView({ behavior: "smooth", block: "center" });
-  setTimeout(shakeWarning, 340);
-}
-
-function shakeWarning() {
-  warning.classList.remove("is-shaking");
-  void warning.offsetWidth; // Restarts the animation if it's still running.
-  warning.classList.add("is-shaking");
+  card.scrollIntoView({ block: "center" });
+  setTimeout(() => shake(warning), 340);
 }
 
 function render() {
@@ -57,16 +74,16 @@ function render() {
 function renderHarddisks() {
   const chosen = chosenHarddisk();
 
-  byId("harddiskPresets").replaceChildren(
-    ...allHarddisks().map((harddisk) => {
-      const name = harddisk.name.replace(/^harddisk(\s+external)?\s+/i, "");
-      return button(
-        `preset-btn${harddisk === chosen ? " active" : ""}`,
-        `${name} (${harddisk.capacityGB} GB)`,
-        () => chooseHarddisk(harddisk)
-      );
-    })
-  );
+  const buttons = allHarddisks().map((harddisk) => {
+    const name = harddisk.name.replace(/^harddisk(\s+external)?\s+/i, "");
+    const preset = button("key preset-btn", `${name} (${harddisk.capacityGB} GB)`, () => {
+      chooseHarddisk(harddisk);
+      pop(presets.querySelector('[aria-pressed="true"]'));
+    });
+    preset.setAttribute("aria-pressed", harddisk === chosen);
+    return preset;
+  });
+  keepFocus(presets, () => presets.replaceChildren(...buttons));
 }
 
 function renderUsage() {
@@ -74,46 +91,48 @@ function renderUsage() {
   const percent = (totalGB / capacityGB) * 100;
   const isOverfull = remainingGB < 0;
 
-  byId("totalCount").textContent = count;
-  byId("totalSizeGB").textContent = `${totalGB.toFixed(2)} GB`;
+  countTo(byId("totalCount"), count);
+  countTo(byId("totalSizeGB"), totalGB, inGB);
 
   progress.style.width = `${Math.min(100, percent).toFixed(1)}%`;
   progress.classList.toggle("danger", isOverfull);
   progress.classList.toggle("warning", !isOverfull && percent >= NEARLY_FULL_PERCENT);
   byId("usagePercent").textContent = `${percent.toFixed(1)}% terpakai`;
   byId("remainingSpace").textContent = isOverfull
-    ? `Kurang: ${(-remainingGB).toFixed(2)} GB`
-    : `Sisa: ${remainingGB.toFixed(2)} GB`;
+    ? `Kurang: ${inGB(-remainingGB)}`
+    : `Sisa: ${inGB(remainingGB)}`;
 
   const remaining = byId("remainingMemoryStat");
-  remaining.textContent = `${remainingGB.toFixed(2)} GB`;
+  countTo(remaining, remainingGB, inGB);
   remaining.classList.toggle("danger", isOverfull);
   warning.classList.toggle("hidden", !isOverfull);
 }
 
 function renderSelectedGames() {
   const items = selectedGames().map((game, index) => {
-    const name = escapeHtml(game.name);
     const item = element(
       "li",
       "selected-item",
       `<div class="selected-item-info">
         <span class="muted">${index + 1}.</span>
-        <span class="selected-item-name" title="${name}">${name}</span>
+        <span class="selected-item-name">${escapeHtml(game.name)}</span>
       </div>
       <div class="selected-item-right">
         <span class="selected-item-size">${escapeHtml(gameSize(game))}</span>
       </div>`
     );
-    const remove = button("remove-btn", "×", () => toggleGame(game));
-    remove.title = "Hapus";
+    item.dataset.key = game.id;
+    const remove = button("key remove-btn", "", () => toggleGame(game));
+    remove.innerHTML = icon("close");
+    remove.setAttribute("aria-label", `Hapus ${game.name}`);
     item.lastElementChild.append(remove);
     return item;
   });
 
-  byId("selectedList").replaceChildren(
-    ...(items.length > 0
+  updateList(
+    byId("selectedList"),
+    items.length > 0
       ? items
-      : [element("li", "empty-state", "Belum ada game dipilih. Klik game untuk menambahkan.")])
+      : [element("li", "empty-state", "Belum ada game dipilih. Klik game untuk menambahkan.")]
   );
 }

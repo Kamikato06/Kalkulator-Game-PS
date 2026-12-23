@@ -8,7 +8,7 @@ Aplikasi web **full-stack serverless** berbasis **[Laravel for Rust](https://cra
 
 ## Fitur Utama
 
-- **Katalog 3.000+ Game PS4 Interaktif** — Pencarian instan berdasarkan judul/nomor urut, penyortiran ukuran (`GB`/`MB`), paginasi responsif, dan *lazy-loaded cover art* dari CDN.
+- **Katalog 3.000+ Game PS4 Interaktif** — Pencarian instan berdasarkan judul/nomor urut, filter genre, penyortiran ukuran (`GB`/`MB`), paginasi responsif, dan *lazy-loaded cover art* dari CDN.
 - **Kalkulator Kapasitas Efektif Real-Time** — Menghitung total ukuran (`GB` & `TB`), persentase pemakaian *progress bar* dengan indikator peringatan kapasitas, serta sisa memori Harddisk External secara langsung.
 - **PiP-Safe Single-Page Navigation & Custom Video.js Player** — Navigasi mulus antara halaman *Landing* dan *Kalkulator* tanpa memutus *Picture-in-Picture (PiP)* video tutorial, lengkap dengan gestur *double-tap ±5s* dan *long-press 2× speed*.
 - **Sistem Pemesanan & Notifikasi Otomatis** — Menghasilkan ID Order unik (`KZ-YYMMDD-XXXX`), mencatat riwayat order di **PostgreSQL**, dan mengirim detail pesanan otomatis ke email seller melalui **Gmail SMTP (`lettre` Rust TLS)**.
@@ -33,7 +33,7 @@ flowchart LR
 | **Backend** | **Laravel for Rust 0.5** (Rust Edition 2024, `rustc` ≥ 1.99) di atas `vercel_runtime` + `tokio` |
 | **Database** | **PostgreSQL 17 (Supabase)** dengan PgBouncer Transaction Pooler (`ap-southeast-1`), model & query builder Laravel, indexes, & Row-Level Security (RLS) |
 | **Email & Kriptografi** | `lettre` (Async SMTP Rustls), `scrypt`, `hmac` + `sha2` (HMAC-SHA256), `subtle` (*constant-time comparison*) |
-| **Frontend** | Vanilla HTML5, CSS3 (*Neo-Brutalist Responsive Design System*), Vanilla JS (*ES modules*, tanpa bundler), Video.js |
+| **Frontend** | Vanilla HTML5, CSS3 (gaya neo-brutalism, tema gelap & terang; semua warna di awal `base.css`), Vanilla JS (*ES modules*, tanpa bundler), Video.js |
 | **Media & Edge** | **Supabase Storage CDN** + **Cloudflare** (Full Strict SSL, WAF, Edge Rate Limiting) + **Vercel** (`sin1` Singapore) |
 
 ---
@@ -70,16 +70,18 @@ kazugames-ps4-calculator/
 │   ├── schema.sql            # Skema PostgreSQL, index, & Row-Level Security (RLS)
 │   └── migrations/           # Migrasi; yang pertama menjalankan schema.sql
 ├── web/
-│   ├── index.html            # Landing page & video tutorial
+│   ├── index.html            # Landing page: sampul game, langkah pesan, video, & FAQ
 │   ├── calculator.html       # Katalog & kalkulator (/kalkulator)
 │   ├── admin.html            # Admin dashboard (di-build ke /<ADMIN_PANEL_SLUG>)
-│   ├── css/                  # base (semua halaman), catalog, calculator, admin, landing
+│   ├── css/                  # base, icons, & motion (semua halaman), catalog, calculator, admin, landing
 │   ├── js/
-│   │   ├── shared/           # Dipakai lebih dari satu halaman: API, katalog, paginasi, ...
+│   │   ├── theme-boot.js     # Memasang tema gelap/terang sebelum halaman tampil
+│   │   ├── shared/           # Dipakai lebih dari satu halaman: API, katalog, tab, validasi, fokus, ...
+│   │   ├── motion/           # Animasi: background, tilt, konfeti, hitung angka, ...
 │   │   ├── landing/          # Landing page; entry: main.js
 │   │   ├── calculator/       # Kalkulator; entry: page.js
 │   │   └── admin/            # Admin dashboard; entry: main.js
-│   └── img/
+│   └── img/                  # Logo
 ├── data/*.seed.json          # Katalog & preset cadangan saat API tidak tersedia
 ├── scripts/
 │   ├── build.js              # web/ + data/ → public/ (CSS & JS di folder ber-hash)

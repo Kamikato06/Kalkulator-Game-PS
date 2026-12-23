@@ -1,4 +1,6 @@
-import { button, byId, element, escapeHtml } from "../shared/dom.js";
+import { countTo } from "../motion/count.js";
+import { updateList } from "../motion/list.js";
+import { button, byId, element, escapeHtml, whileBusy } from "../shared/dom.js";
 import { deleteItem, harddisks, onCatalogChange, saveItem } from "./catalog.js";
 import { showError, showSuccess } from "./message.js";
 
@@ -19,9 +21,10 @@ export function initHarddisks() {
 function render() {
   const rows = harddisks().map(createRow);
 
-  byId("dashHddCount").textContent = rows.length;
-  byId("adminHddList").replaceChildren(
-    ...(rows.length > 0 ? rows : [element("div", "empty-state", "Belum ada data Harddisk External.")])
+  countTo(byId("dashHddCount"), rows.length);
+  updateList(
+    byId("adminHddList"),
+    rows.length > 0 ? rows : [element("div", "empty-state", "Belum ada data Harddisk External.")]
   );
 }
 
@@ -37,9 +40,10 @@ function createRow(harddisk) {
   );
   const actions = element("div", "admin-row-actions");
   actions.append(
-    button("btn btn-secondary btn-xs", "Edit", () => edit(harddisk)),
-    button("btn btn-ghost btn-xs text-danger", "Hapus", () => remove(harddisk))
+    button("btn btn-xs", "Edit", () => edit(harddisk)),
+    button("btn btn-xs btn-danger", "Hapus", () => remove(harddisk))
   );
+  row.dataset.key = harddisk.id;
   row.append(actions);
   return row;
 }
@@ -69,10 +73,12 @@ async function submit(event) {
     capacityGB: capacityInput.valueAsNumber,
     note: noteInput.value.trim()
   };
-  resetForm();
 
   try {
-    await saveItem("harddisks", id, { draft: payload, payload, position: "end" });
+    await whileBusy(submitButton, () =>
+      saveItem("harddisks", id, { draft: payload, payload, position: "end" })
+    );
+    if (idInput.value === id) resetForm(); // Otherwise the admin is already editing another harddisk.
     showSuccess(id ? "Harddisk External berhasil diperbarui." : "Ukuran Harddisk External baru ditambahkan.");
   } catch (error) {
     showError(error);

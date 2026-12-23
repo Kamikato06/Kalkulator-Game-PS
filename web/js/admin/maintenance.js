@@ -1,5 +1,6 @@
+import { pop } from "../motion/effects.js";
 import { post, request } from "../shared/api.js";
-import { byId } from "../shared/dom.js";
+import { byId, whileBusy } from "../shared/dom.js";
 import { showError, showSuccess } from "./message.js";
 
 const badge = byId("adminMaintBadge");
@@ -19,10 +20,10 @@ export async function loadMaintenance() {
 async function toggle() {
   const wasActive = isActive;
   render(!wasActive);
-  toggleButton.disabled = true;
+  pop(badge);
 
   try {
-    await post("/api/admin/maintenance", { active: isActive });
+    await whileBusy(toggleButton, () => post("/api/admin/maintenance", { active: isActive }));
     showSuccess(
       isActive
         ? "Notifikasi Maintenance DIAKTIFKAN di web publik."
@@ -31,16 +32,14 @@ async function toggle() {
   } catch (error) {
     render(wasActive);
     showError(error);
-  } finally {
-    toggleButton.disabled = false;
   }
 }
 
 function render(active) {
   isActive = active;
-  badge.textContent = active ? "🟠 AKTIF" : "🟢 NONAKTIF (Normal)";
-  badge.style.background = active ? "#fed7aa" : "#bbf7d0";
-  toggleButton.textContent = active ? "✅ Matikan Notif Maintenance" : "⚠️ Aktifkan Notif Maintenance";
+  badge.textContent = active ? "Aktif" : "Nonaktif (normal)";
+  badge.classList.toggle("tone-warning", active);
+  badge.classList.toggle("tone-success", !active);
+  toggleButton.textContent = active ? "Matikan Notif Maintenance" : "Aktifkan Notif Maintenance";
   toggleButton.classList.toggle("btn-primary", !active);
-  toggleButton.classList.toggle("btn-secondary", active);
 }

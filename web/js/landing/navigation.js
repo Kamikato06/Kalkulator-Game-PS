@@ -1,6 +1,7 @@
 // Opens the calculator without leaving the page, so the tutorial video can keep playing in a
 // picture-in-picture window.
 
+import { transitionView } from "../motion/view-transition.js";
 import { byId } from "../shared/dom.js";
 import { replayReveal } from "../shared/reveal.js";
 
@@ -25,13 +26,19 @@ export function initNavigation() {
     if (path !== "/" && path !== CALCULATOR_PATH) return;
     event.preventDefault();
     history.pushState(null, "", path);
-    showCurrentView();
+    transitionView(showCurrentView, event);
   });
-  window.addEventListener("popstate", showCurrentView);
+  window.addEventListener("popstate", () => {
+    // The skip link changes the address too, but not the view.
+    const isShown = !calculatorView.classList.contains("hidden");
+    if (isShown !== isCalculatorPath()) transitionView(showCurrentView);
+  });
 }
 
+const isCalculatorPath = () => location.pathname.startsWith(CALCULATOR_PATH);
+
 function showCurrentView() {
-  if (location.pathname.startsWith(CALCULATOR_PATH)) {
+  if (isCalculatorPath()) {
     showCalculator();
   } else {
     showLanding();
@@ -41,29 +48,38 @@ function showCurrentView() {
 async function showCalculator() {
   pauseVideo();
   landingView.classList.add("view-hidden-pip-safe");
+  landingView.inert = true;
   calculatorView.classList.remove("hidden");
   document.title = CALCULATOR_TITLE;
-  window.scrollTo(0, 0);
+  scrollToTop();
 
   if (calculator) {
     replayReveal(calculatorView);
-    return;
+  } else {
+    try {
+      calculator = loadCalculator();
+      await calculator;
+    } catch {
+      location.reload(); // Opens the calculator as a page of its own.
+    }
   }
-  try {
-    calculator = loadCalculator();
-    await calculator;
-  } catch {
-    location.reload(); // Opens the calculator as a page of its own.
-  }
+  focusMain(calculatorView);
 }
 
 function showLanding() {
   calculatorView.classList.add("hidden");
   landingView.classList.remove("view-hidden-pip-safe");
+  landingView.inert = false;
   document.title = LANDING_TITLE;
-  window.scrollTo(0, 0);
+  scrollToTop();
   replayReveal(landingView);
+  focusMain(landingView);
 }
+
+const scrollToTop = () => window.scrollTo({ top: 0, behavior: "instant" });
+
+/** Continues from the new view with the keyboard and screen readers. */
+const focusMain = (view) => view.querySelector("main")?.focus({ preventScroll: true });
 
 async function loadCalculator() {
   const html = (await calculatorHtml) ?? (await fetchCalculatorHtml());

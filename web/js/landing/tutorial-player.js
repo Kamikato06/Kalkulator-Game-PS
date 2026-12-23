@@ -16,7 +16,10 @@ export function initTutorialPlayer() {
 
   const player = window.videojs("tutorVideo", {
     fluid: true,
-    userActions: { click: false, doubleClick: false }
+    userActions: { click: false, doubleClick: false },
+    // The same as the gestures, for visitors who use a mouse or keyboard.
+    playbackRates: [1, 1.5, 2],
+    controlBar: { skipButtons: { forward: SKIP_SECONDS, backward: SKIP_SECONDS } }
   });
   player.ready(() => {
     player.el().append(element("div", "vjs-tutor-title", "Tutorial Menggunakan Web"));
@@ -39,7 +42,7 @@ function addGestures(player) {
     clearTimeout(tapTimer);
     normalRate = player.playbackRate();
     player.playbackRate(2);
-    hint.show("⏩ 2x Kecepatan", "top");
+    hint.show("2x Kecepatan", "top");
   }
 
   /** Returns whether the visitor was holding. */
@@ -57,7 +60,7 @@ function addGestures(player) {
     const seconds = side === "right" ? SKIP_SECONDS : -SKIP_SECONDS;
     const end = player.duration() || Infinity;
     player.currentTime(Math.min(end, Math.max(0, player.currentTime() + seconds)));
-    hint.flash(side === "right" ? "⏩ +5 detik" : "⏪ -5 detik", side);
+    hint.flash(side === "right" ? "+5 detik" : "−5 detik", side);
   }
 
   function tap(side) {

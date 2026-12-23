@@ -84,6 +84,50 @@ async fn games_can_be_managed(app: Application) {
 }
 
 #[laravel::test]
+async fn games_have_genres(app: Application) {
+    let admin = Admin::set_up(&app).await;
+    let game: serde_json::Value = admin
+        .post(
+            "/api/games",
+            json!({ "name": "Bloodborne", "size": 30, "genres": [" Action ", "RPG"] }),
+        )
+        .await
+        .assert_created()
+        .assert_json_path("genres", json!(["Action", "RPG"]))
+        .json();
+
+    // The second request reads the cached copy.
+    for _ in 0..2 {
+        app.get("/api/games")
+            .await
+            .assert_json_path("0.genres", json!(["Action", "RPG"]));
+    }
+
+    let path = format!("/api/games/{}", game["id"].as_str().unwrap());
+    admin
+        .put(&path, json!({ "name": "Bloodborne GOTY", "size": 40 }))
+        .await
+        .assert_ok()
+        .assert_json_path("genres", json!(["Action", "RPG"]));
+    admin
+        .put(
+            &path,
+            json!({ "name": "Bloodborne", "size": 30, "genres": ["Horror"] }),
+        )
+        .await
+        .assert_ok()
+        .assert_json_path("genres", json!(["Horror"]));
+    admin
+        .put(
+            &path,
+            json!({ "name": "Bloodborne", "size": 30, "genres": [] }),
+        )
+        .await
+        .assert_ok()
+        .assert_json_missing_path("genres");
+}
+
+#[laravel::test]
 async fn invalid_games_are_rejected(app: Application) {
     let admin = Admin::set_up(&app).await;
 
@@ -114,6 +158,21 @@ async fn invalid_games_are_rejected(app: Application) {
             .await
             .assert_status(400)
             .assert_json(json!({ "error": "URL gambar harus diawali https:// atau /." }));
+    }
+    for (genres, error) in [
+        (json!("Action"), "Genre tidak valid."),
+        (json!(["Action", " "]), "Genre tidak boleh kosong."),
+        (json!(["x".repeat(41)]), "Nama genre maksimal 40 karakter."),
+        (json!(vec!["Action"; 11]), "Maksimal 10 genre per game."),
+    ] {
+        admin
+            .post(
+                "/api/games",
+                json!({ "name": "X", "size": 1, "genres": genres }),
+            )
+            .await
+            .assert_status(400)
+            .assert_json(json!({ "error": error }));
     }
 }
 

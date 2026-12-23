@@ -1,41 +1,35 @@
 import { byId } from "../shared/dom.js";
-import { onCatalogChange, onSelectionChange, usage } from "./state.js";
-
-const CATALOG = 0;
-const CALCULATOR = 1;
+import { onCatalogChange, onSelectionChange, usage } from "../shared/selection.js";
+import { initTabs } from "../shared/tabs.js";
 
 const track = byId("slidesTrack");
-const tabs = document.querySelectorAll(".mobile-tab-btn");
+const catalogTab = byId("catalogTab");
+const calculatorTab = byId("calculatorTab");
 
-let currentSlide = CATALOG;
+let showSlide;
 
 export function initMobileSlides() {
-  tabs.forEach((tab) => tab.addEventListener("click", () => showSlide(Number(tab.dataset.slide))));
-  byId("mobileSlideFab").addEventListener("click", () =>
-    showSlide(currentSlide === CATALOG ? CALCULATOR : CATALOG)
-  );
+  showSlide = initTabs(byId("mobileTabs"), (tab) => {
+    track.classList.toggle("slide-calc", tab === calculatorTab);
+    updateLabels();
+    window.scrollTo({ top: 0 });
+  });
+  byId("mobileSlideFab").addEventListener("click", () => showSlide(isCalculatorShown() ? catalogTab : calculatorTab));
   onCatalogChange(updateLabels);
   onSelectionChange(updateLabels);
 }
 
 export function showCalculatorSlide() {
-  if (currentSlide !== CALCULATOR) showSlide(CALCULATOR);
+  if (!isCalculatorShown()) showSlide(calculatorTab);
 }
 
-function showSlide(slide) {
-  currentSlide = slide;
-  track.classList.toggle("slide-calc", slide === CALCULATOR);
-  tabs.forEach((tab) => tab.classList.toggle("active", Number(tab.dataset.slide) === slide));
-  updateLabels();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
+const isCalculatorShown = () => track.classList.contains("slide-calc");
 
 function updateLabels() {
   const { count, totalGB } = usage();
 
   byId("mobileTabCount").textContent = count;
-  byId("mobileFabText").textContent =
-    currentSlide === CATALOG
-      ? `Kalkulator (${count} Game • ${totalGB.toFixed(1)} GB) →`
-      : "← Kembali ke Daftar Game";
+  byId("mobileFabText").textContent = isCalculatorShown()
+    ? "← Kembali ke Daftar Game"
+    : `Kalkulator (${count} Game • ${totalGB.toFixed(1)} GB) →`;
 }

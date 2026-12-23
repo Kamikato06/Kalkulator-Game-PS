@@ -1,5 +1,5 @@
 import { post, request } from "../shared/api.js";
-import { byId } from "../shared/dom.js";
+import { byId, whileBusy } from "../shared/dom.js";
 import { showError, showSuccess } from "./message.js";
 
 const emailInput = byId("smtpEmail");
@@ -17,19 +17,23 @@ export async function loadSmtp() {
 
   emailInput.value = email;
   summary.textContent = configured ? "Aktif" : "Belum Diatur";
-  summary.style.color = configured ? "#34d399" : "#fbbf24";
+  setTone(summary, configured);
   badge.textContent = configured ? `Aktif (${email})` : "Belum diatur";
-  badge.style.color = configured ? "#6ee7b7" : "";
+  setTone(badge, configured);
+}
+
+function setTone(element, isConfigured) {
+  element.classList.toggle("tone-success", isConfigured);
+  element.classList.toggle("tone-warning", !isConfigured);
 }
 
 async function saveSmtp(event) {
   event.preventDefault();
 
   try {
-    const { message } = await post("/api/admin/smtp", {
-      email: emailInput.value,
-      appPassword: appPasswordInput.value
-    });
+    const { message } = await whileBusy(event.submitter, () =>
+      post("/api/admin/smtp", { email: emailInput.value, appPassword: appPasswordInput.value })
+    );
     appPasswordInput.value = "";
     await loadSmtp();
     showSuccess(message);
@@ -43,10 +47,12 @@ async function changePassword(event) {
   const form = event.currentTarget;
 
   try {
-    const { message } = await post("/api/admin/change-password", {
-      currentPassword: byId("currentAdminPass").value,
-      newPassword: byId("newAdminPass").value
-    });
+    const { message } = await whileBusy(event.submitter, () =>
+      post("/api/admin/change-password", {
+        currentPassword: byId("currentAdminPass").value,
+        newPassword: byId("newAdminPass").value
+      })
+    );
     form.reset();
     showSuccess(message);
   } catch (error) {

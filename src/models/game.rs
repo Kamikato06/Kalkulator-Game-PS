@@ -1,3 +1,4 @@
+use laravel::db::Json;
 use laravel::model::model;
 use laravel::time::Timestamp;
 use serde::Deserialize;
@@ -15,6 +16,9 @@ pub struct Game {
     pub display_size: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub image_url: Option<String>,
+    #[default]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub genres: Json<Vec<String>>,
     #[serde(skip)]
     pub sort_order: i64,
     #[serde(skip)]

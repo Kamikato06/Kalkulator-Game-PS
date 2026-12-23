@@ -1,4 +1,7 @@
-import { load, save } from "../shared/storage.js";
+// The catalog, and the games and harddisk that the visitor chose. The landing page and the calculator
+// share them, so a game that is chosen on one is also chosen on the other.
+
+import { load, save } from "./storage.js";
 
 const SELECTED_KEY = "kazugames_selected_ids_v2";
 const DEFAULT_HARDDISK = { name: "Harddisk External 500 GB", capacityGB: 465 };
@@ -35,9 +38,16 @@ export function toggleGame(game) {
   selectionChanged(game);
 }
 
+/** Returns a function that puts the chosen games back. */
 export function clearSelection() {
+  const cleared = [...selectedIds];
   selectedIds.clear();
   selectionChanged();
+
+  return () => {
+    cleared.forEach((id) => selectedIds.add(id));
+    selectionChanged();
+  };
 }
 
 export function chooseHarddisk(harddisk) {

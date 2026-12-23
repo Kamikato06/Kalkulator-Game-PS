@@ -39,6 +39,15 @@ export function searchGames(games, text) {
   return games.filter((game) => `${game.name} ${game.no}`.toLowerCase().includes(query));
 }
 
+/** How many games each genre has, from the genre with the most games to the one with the fewest. */
+export function countGenres(games) {
+  const counts = new Map();
+  for (const { genres = [] } of games) {
+    for (const genre of genres) counts.set(genre, (counts.get(genre) ?? 0) + 1);
+  }
+  return new Map([...counts].sort(([nameA, a], [nameB, b]) => b - a || nameA.localeCompare(nameB)));
+}
+
 export function gameSize(game) {
   return game.displaySize || formatSize(game.sizeGB);
 }

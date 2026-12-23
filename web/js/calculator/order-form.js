@@ -1,61 +1,80 @@
+import { burst } from "../motion/particles.js";
 import { post } from "../shared/api.js";
-import { byId, copyText, showStatus } from "../shared/dom.js";
+import { byId, copyText, showStatus, whileBusy } from "../shared/dom.js";
+import { checkFields } from "../shared/field-errors.js";
+import { onSelectionChange, usage } from "../shared/selection.js";
 import { rememberOrder } from "./order-history.js";
 import { createOrder } from "./order.js";
-import { onCatalogChange, onSelectionChange, usage } from "./state.js";
 import { remindOfFullStorage } from "./summary.js";
 
 const SEND_TIMEOUT_MS = 20_000;
-const MIN_PHONE_LENGTH = 8;
+const MIN_PHONE_DIGITS = 8;
 const SENT_MESSAGE =
-  "List sudah terkirim.Silahkan segera lakukan pemesanan, agar request segera dikerjakan";
+  "List sudah terkirim. Silakan segera lakukan pemesanan, agar request segera dikerjakan";
 
 const nameInput = byId("senderName");
 const phoneInput = byId("senderPhone");
+const emailInput = byId("senderEmail");
 const submitButton = byId("sendDirectBtn");
+const submitLabel = byId("sendDirectLabel");
 const status = byId("statusMessage");
 const receiptId = byId("orderReceiptId");
+
+const checkCustomer = checkFields([
+  [nameInput, ({ value }) => (value.trim() ? "" : "Isi nama Anda dulu.")],
+  [
+    phoneInput,
+    ({ value }) =>
+      value.replace(/\D/g, "").length >= MIN_PHONE_DIGITS
+        ? ""
+        : `Isi nomor yang aktif, minimal ${MIN_PHONE_DIGITS} angka. Contoh: 081234567890`
+  ],
+  [
+    emailInput,
+    ({ validity }) => (validity.valid ? "" : "Format email belum benar. Contoh: nama@gmail.com")
+  ]
+]);
 
 export function initOrderForm() {
   byId("emailForm").addEventListener("submit", submit);
   byId("copyOrderIdBtn").addEventListener("click", (event) =>
     copyText(receiptId.textContent, event.currentTarget, "Tersalin!")
   );
-  onCatalogChange(updateSubmitButton);
   onSelectionChange(() => {
-    updateSubmitButton();
-    if (usage().count === 0) status.classList.add("hidden");
+    if (usage().count === 0 || status.classList.contains("error")) status.classList.add("hidden");
   });
 }
 
 async function submit(event) {
   event.preventDefault();
-  const customer = {
-    name: nameInput.value.trim(),
-    phone: phoneInput.value.trim(),
-    email: byId("senderEmail").value.trim(),
-    notes: byId("senderNotes").value.trim()
-  };
-  if (!validate(customer)) return;
+  if (!checkGames() || !checkCustomer()) return;
 
   // The customer can already copy the order number while the order is being sent.
-  const order = createOrder(customer);
+  const order = createOrder({
+    name: nameInput.value.trim(),
+    phone: phoneInput.value.trim(),
+    email: emailInput.value.trim(),
+    notes: byId("senderNotes").value.trim()
+  });
   rememberOrder(order);
   showReceipt(order.orderId);
 
-  submitButton.disabled = true;
-  submitButton.textContent = "⏳ Mengirim...";
+  submitLabel.textContent = "Mengirim...";
   showStatus(status, "info", `ID Order #${order.orderId} siap! Sedang mengirim detail ke sistem...`);
 
-  const [type, message] = await send(order);
+  const [type, message] = await whileBusy(submitButton, () => send(order));
   showStatus(status, type, message);
-  submitButton.textContent = "✉️ Kirim Order List";
-  updateSubmitButton();
+  submitLabel.textContent = "Kirim Order List";
+  if (type === "success") burst(status, { count: 60, power: 260 });
 }
 
-function validate({ name, phone }) {
-  const { remainingGB } = usage();
+function checkGames() {
+  const { count, remainingGB } = usage();
 
+  if (count === 0) {
+    showStatus(status, "error", "Belum ada game dipilih. Pilih minimal satu game, lalu kirim lagi.");
+    return false;
+  }
   if (remainingGB < 0) {
     showStatus(
       status,
@@ -63,16 +82,6 @@ function validate({ name, phone }) {
       `Ukuran total game melebihi kapasitas Harddisk External sebesar ${(-remainingGB).toFixed(2)} GB. Kurangi game atau pilih kapasitas lebih besar terlebih dahulu.`
     );
     remindOfFullStorage();
-    return false;
-  }
-  if (!name) {
-    showStatus(status, "error", "Nama Pemesan wajib diisi!");
-    nameInput.focus();
-    return false;
-  }
-  if (phone.length < MIN_PHONE_LENGTH) {
-    showStatus(status, "error", "Nomor Telepon / WhatsApp wajib diisi dengan benar!");
-    phoneInput.focus();
     return false;
   }
   return true;
@@ -105,9 +114,5 @@ function showReceipt(orderId) {
   receiptId.textContent = orderId;
   receipt.classList.remove("hidden");
   byId("orderShopLinks").classList.remove("hidden");
-  receipt.scrollIntoView({ behavior: "smooth", block: "nearest" });
-}
-
-function updateSubmitButton() {
-  submitButton.disabled = usage().count === 0;
+  receipt.scrollIntoView({ block: "nearest" });
 }

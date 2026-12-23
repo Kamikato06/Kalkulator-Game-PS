@@ -3,57 +3,66 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#282543" />
+  <meta name="description" content="Cari game PS4, hitung total ukurannya, dan cek sisa ruang Harddisk External Anda sebelum memesan." />
   <title>Daftar Game &amp; Kalkulator — KazuGames</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="/js/theme-boot.js"></script>
   <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/icons.css" />
+  <link rel="stylesheet" href="/css/motion.css" />
   <link rel="stylesheet" href="/css/catalog.css" />
   <link rel="stylesheet" href="/css/calculator.css" />
   <script>document.documentElement.classList.add("reveal-ready");</script>
   <script type="module" src="/js/calculator/page.js"></script>
 </head>
 <body>
-  <div id="maintenanceOverlay" class="maintenance-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="maintTitle">
+  <div id="maintenanceOverlay" class="maintenance-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="maintTitle" tabindex="-1">
     <div class="maintenance-card">
-      <span class="maintenance-badge">⚠️ Pemberitahuan</span>
-      <h2 id="maintTitle">Sedang Maintanance</h2>
-      <p>web ini sedang dalam perbaikan, mohon tunggu sebentar</p>
+      <span class="maintenance-badge">Pemberitahuan</span>
+      <h2 id="maintTitle">Sedang Maintenance</h2>
+      <p>Web ini sedang dalam perbaikan, mohon tunggu sebentar.</p>
     </div>
   </div>
 
-  <header class="topbar" data-reveal="left">
+  <a href="#calculatorMain" class="skip-link">Langsung ke konten</a>
+
+  <header class="topbar" data-reveal="down">
     <div class="container topbar-inner">
       <div class="brand">
-        <img src="/img/logo.png" alt="KAZU_GAME" class="brand-logo-large" />
+        <img src="/img/logo.png" alt="KAZU_GAME" class="brand-logo-large" width="1024" height="767" />
       </div>
       <div class="topbar-right">
-        <a href="/" class="btn btn-secondary btn-sm">← Beranda</a>
-        <a href="https://wa.me/6287848238488" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm">
-          <svg class="wa-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M20.5 11.8C20.5 16.5 16.7 20.3 12 20.3C10.5 20.3 9.1 19.9 7.9 19.2L3.5 20.5L4.8 16.2C4 14.9 3.5 13.4 3.5 11.8C3.5 7.1 7.3 3.3 12 3.3C16.7 3.3 20.5 7.1 20.5 11.8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M9.4 8.9C9.2 8.5 9 8.5 8.8 8.5H8.3C8.1 8.5 7.8 8.6 7.6 8.9C7.4 9.2 6.8 9.7 6.8 10.8C6.8 11.9 7.6 13 7.7 13.1C7.8 13.3 9.3 15.6 11.6 16.5C13.5 17.3 13.9 17.1 14.3 17.1C14.7 17.1 15.6 16.6 15.8 16.1C16 15.6 16 15.1 15.9 15C15.9 14.9 15.7 14.8 15.4 14.7C15.1 14.5 13.9 14 13.7 13.9C13.5 13.8 13.3 13.8 13.1 14C13 14.3 12.5 14.8 12.3 15C12.2 15.1 12 15.1 11.7 15C11.4 14.9 10.6 14.6 9.6 13.7C8.8 13 8.3 12.2 8.2 11.9C8.1 11.7 8.2 11.5 8.3 11.4C8.4 11.3 8.6 11.1 8.7 10.9C8.8 10.7 8.9 10.6 9 10.4C9.1 10.2 9 10 9 9.9C8.9 9.8 9.6 9.3 9.4 8.9Z" fill="currentColor"/>
-          </svg>
+        <a href="/" class="btn btn-sm">← Beranda</a>
+        <a href="https://wa.me/6287848238488" target="_blank" rel="noopener noreferrer" class="btn btn-wa btn-sm" aria-label="Tanya CS lewat WhatsApp">
+          <span class="icon icon-whatsapp" aria-hidden="true"></span>
           <span>Tanya CS</span>
         </a>
+        <button type="button" class="btn btn-sm theme-toggle" aria-label="Ganti tema terang atau gelap">
+          <span class="icon icon-sun" aria-hidden="true"></span>
+          <span class="icon icon-moon" aria-hidden="true"></span>
+        </button>
       </div>
     </div>
 
     <!-- Mobile 2-Slide Indicator -->
-    <div class="mobile-slide-tabs container">
-      <button type="button" class="mobile-tab-btn active" data-slide="0">1. Daftar Game</button>
-      <button type="button" class="mobile-tab-btn" data-slide="1">2. Kalkulator (<span id="mobileTabCount">0</span>)</button>
+    <div id="mobileTabs" class="mobile-slide-tabs container" role="tablist" aria-label="Bagian halaman">
+      <button type="button" id="catalogTab" class="key mobile-tab-btn" role="tab" aria-selected="true" aria-controls="catalogPanel">1. Daftar Game</button>
+      <button type="button" id="calculatorTab" class="key mobile-tab-btn" role="tab" aria-selected="false" aria-controls="calculatorPanel" tabindex="-1">2. Kalkulator (<span id="mobileTabCount">0</span>)</button>
     </div>
   </header>
 
-  <main class="container main-wrap">
+  <main id="calculatorMain" class="container main-wrap" tabindex="-1">
+    <h1 class="sr-only">Daftar Game PS4 &amp; Kalkulator Ukuran</h1>
     <div class="slides-viewport">
       <div class="main-grid" id="slidesTrack">
         <!-- Slide 1: Game Catalog -->
-        <section class="panel catalog-panel">
+        <section id="catalogPanel" class="panel catalog-panel" aria-labelledby="catalogTitle">
           <div class="panel-header" data-reveal="left" style="--reveal-delay: 80ms;">
             <div>
-              <h2>Daftar Game (<span id="catalogTotalCount">0</span>)</h2>
+              <h2 id="catalogTitle">Daftar Game (<span id="catalogTotalCount">0</span>)</h2>
               <p class="muted">Pilih game untuk dimasukkan ke kalkulator ukuran.</p>
             </div>
           </div>
@@ -61,8 +70,8 @@
           <!-- Search & Controls -->
           <div class="controls-bar" data-reveal="left" style="--reveal-delay: 80ms;">
             <div class="search-box">
-              <span class="search-icon">🔍</span>
-              <input type="text" id="searchInput" placeholder="Cari nama game atau nomor (mis. GTA, FIFA, Resident Evil)..." />
+              <span class="icon icon-search search-icon" aria-hidden="true"></span>
+              <input type="search" id="searchInput" aria-label="Cari nama atau nomor game" placeholder="Cari nama atau nomor game..." autocomplete="off" enterkeyhint="search" />
             </div>
             <select id="sortSelect" class="filter-select" aria-label="Urutkan game">
               <option value="no-asc">Urut: Nomor (1 - Akhir)</option>
@@ -72,30 +81,43 @@
               <option value="selected-first">Urut: Yang Dipilih Dulu</option>
             </select>
           </div>
+          <div id="genreFilter" class="genre-filter hidden" data-reveal="left" style="--reveal-delay: 80ms;">
+            <div id="quickGenres" class="quick-genres" role="group" aria-label="Pilih genre"></div>
+            <button type="button" id="moreGenresBtn" class="key more-genres" aria-expanded="false" aria-controls="genrePanel">
+              <span class="sr-only">Genre:</span>
+              <span id="moreGenresLabel" class="more-genres-label">Lainnya</span>
+              <span class="icon icon-chevron" aria-hidden="true"></span>
+            </button>
+            <div id="genrePanel" class="genre-panel hidden" role="group" aria-label="Semua genre">
+              <input type="search" id="genreSearch" aria-label="Cari genre" placeholder="Cari genre..." autocomplete="off" />
+              <div id="genreList" class="genre-list"></div>
+              <p id="genreEmpty" class="muted hidden">Genre tidak ditemukan.</p>
+            </div>
+          </div>
 
           <!-- Game Grid -->
-          <div id="gameGrid" class="game-grid"></div>
+          <div id="gameGrid" class="game-grid" role="group" aria-labelledby="catalogTitle"></div>
 
           <nav id="paginationBar" class="pagination-bar hidden" data-reveal="left" style="--reveal-delay: 80ms;" aria-label="Navigasi Halaman Game"></nav>
         </section>
 
         <!-- Slide 2: Size Calculator & Order Form -->
-        <aside class="panel calculator-panel">
+        <section id="calculatorPanel" class="panel calculator-panel" aria-labelledby="calculatorTitle">
           <div class="panel-header" data-reveal="left" style="--reveal-delay: 80ms;">
             <div>
-              <h2>Kalkulator Ukuran</h2>
+              <h2 id="calculatorTitle">Kalkulator Ukuran</h2>
               <p class="muted">Ketentuan kapasitas efektif Harddisk External PS4</p>
             </div>
-            <button type="button" id="clearSelectedBtn" class="btn btn-ghost btn-sm text-danger">
+            <button type="button" id="clearSelectedBtn" class="btn btn-sm btn-danger">
               Reset
             </button>
           </div>
 
           <!-- Harddisk Selector -->
           <div class="storage-card" data-reveal="right" style="--reveal-delay: 120ms;">
-            <div class="storage-top" style="margin-bottom: 10px;">
-              <label>Pilih Harddisk External</label>
-              <div id="harddiskPresets" class="storage-presets"></div>
+            <div class="storage-top">
+              <span id="presetsLabel" class="storage-label">Pilih Harddisk External</span>
+              <div id="harddiskPresets" class="storage-presets" role="group" aria-labelledby="presetsLabel"></div>
             </div>
 
             <div class="progress-bar">
@@ -106,7 +128,8 @@
               <span id="remainingSpace">Sisa: 465.0 GB</span>
             </div>
             <div id="storageWarning" class="storage-warning hidden">
-              ⚠️ Ukuran total game melebihi kapasitas efektif Harddisk External yang dipilih!
+              <span class="icon icon-alert" aria-hidden="true"></span>
+              <span>Ukuran total game melebihi kapasitas efektif Harddisk External yang dipilih. Kurangi game, atau pilih kapasitas yang lebih besar.</span>
             </div>
           </div>
 
@@ -118,7 +141,7 @@
             </div>
             <div class="stat-box">
               <span class="stat-label">Total Ukuran</span>
-              <strong id="totalSizeGB" class="stat-value accent">0.00 GB</strong>
+              <strong id="totalSizeGB" class="stat-value">0.00 GB</strong>
             </div>
             <div class="stat-box">
               <span class="stat-label">Sisa Memori</span>
@@ -131,25 +154,25 @@
             <div class="selected-header">
               <h3>List Game Terpilih</h3>
             </div>
-            <ul id="selectedList" class="selected-list">
+            <ul id="selectedList" class="selected-list" tabindex="-1">
               <li class="empty-state">Belum ada game dipilih. Klik game untuk menambahkan.</li>
             </ul>
           </div>
 
           <!-- Email Order Form -->
-          <form id="emailForm" class="email-form" data-reveal="right" style="--reveal-delay: 300ms;">
+          <form id="emailForm" class="email-form" data-reveal="right" style="--reveal-delay: 300ms;" novalidate>
             <h3>Data Pemesan &amp; Kirim List</h3>
             <div class="field">
-              <label for="senderName">Nama Pemesan <span class="req">*</span></label>
-              <input type="text" id="senderName" placeholder="Masukkan nama lengkap Anda" required />
+              <label for="senderName">Nama Pemesan <span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="senderName" placeholder="Masukkan nama lengkap Anda" autocomplete="name" required />
             </div>
             <div class="field">
-              <label for="senderPhone">Nomor Telepon / WhatsApp <span class="req">*</span></label>
-              <input type="tel" id="senderPhone" placeholder="Contoh: 081234567890" required />
+              <label for="senderPhone">Nomor Telepon / WhatsApp <span class="req" aria-hidden="true">*</span></label>
+              <input type="tel" id="senderPhone" placeholder="Contoh: 081234567890" autocomplete="tel" required />
             </div>
             <div class="field">
               <label for="senderEmail">Email Pengirim (Opsional, untuk balasan)</label>
-              <input type="email" id="senderEmail" placeholder="emailanda@gmail.com" />
+              <input type="email" id="senderEmail" placeholder="emailanda@gmail.com" autocomplete="email" />
             </div>
             <div class="field">
               <label for="senderNotes">Catatan Tambahan (Opsional)</label>
@@ -157,8 +180,9 @@
             </div>
 
             <div class="email-actions">
-              <button type="submit" id="sendDirectBtn" class="btn btn-primary btn-full" disabled>
-                ✉️ Kirim Order List
+              <button type="submit" id="sendDirectBtn" class="btn btn-primary btn-full">
+                <span class="icon icon-send" aria-hidden="true"></span>
+                <span id="sendDirectLabel">Kirim Order List</span>
               </button>
             </div>
 
@@ -166,9 +190,9 @@
               <div class="order-receipt-label">ID Order Anda (Tunjukkan ke Seller):</div>
               <div class="order-receipt-row">
                 <strong id="orderReceiptId" class="order-receipt-id">KZ-000000-0000</strong>
-                <button type="button" id="copyOrderIdBtn" class="btn btn-secondary btn-xs">Salin ID</button>
+                <button type="button" id="copyOrderIdBtn" class="btn btn-xs">Salin ID</button>
               </div>
-              <p class="muted" style="font-size: 0.76rem; margin-top: 4px;">
+              <p class="muted">
                 ID ini otomatis tercatat di order agar seller langsung mengenali pesanan Anda.
               </p>
             </div>
@@ -182,11 +206,7 @@
                 rel="noopener noreferrer"
                 class="btn btn-shopee"
               >
-                <svg class="shop-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M16.5 8V6.8C16.5 4.4 14.5 2.5 12 2.5C9.5 2.5 7.5 4.4 7.5 6.8V8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                  <path d="M4.2 8.2H19.8L18.7 20.3C18.6 21.1 17.9 21.7 17.1 21.7H6.9C6.1 21.7 5.4 21.1 5.3 20.3L4.2 8.2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-                  <path d="M14.6 12.6C14.3 11.7 13.4 11.2 12.1 11.2C10.6 11.2 9.6 11.9 9.6 13C9.6 14 10.4 14.5 11.9 14.8L12.7 15C13.9 15.2 14.6 15.8 14.6 16.8C14.6 18 13.5 18.8 11.9 18.8C10.4 18.8 9.4 18.1 9.1 17.1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-                </svg>
+                <span class="icon icon-shopee" aria-hidden="true"></span>
                 <span>Shopee</span>
               </a>
               <a
@@ -195,12 +215,7 @@
                 rel="noopener noreferrer"
                 class="btn btn-tiktok"
               >
-                <svg class="shop-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M15.8 7.5V6.3C15.8 4.2 14.1 2.5 12 2.5C9.9 2.5 8.2 4.2 8.2 6.3V7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                  <path d="M4.4 7.8H19.6L18.6 20.2C18.5 21 17.8 21.6 17 21.6H7C6.2 21.6 5.5 21 5.4 20.2L4.4 7.8Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
-                  <path d="M13.1 10.6V16.1C13.1 17.3 12.1 18.2 10.9 18.2C9.8 18.2 8.9 17.3 8.9 16.2C8.9 15.1 9.8 14.2 10.9 14.2C11.2 14.2 11.5 14.3 11.7 14.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-                  <path d="M13.1 10.6C13.5 12 14.6 12.9 16 13" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-                </svg>
+                <span class="icon icon-tiktok" aria-hidden="true"></span>
                 <span>TikTok Shop</span>
               </a>
             </div>
@@ -209,20 +224,22 @@
             <div id="userOrderCacheBox" class="order-cache-box hidden">
               <div class="order-cache-header">
                 <span>Riwayat ID Pesanan Anda (Tersimpan)</span>
-                <button type="button" id="clearOrderCacheBtn" class="btn btn-ghost btn-xs text-danger">Hapus</button>
+                <button type="button" id="clearOrderCacheBtn" class="btn btn-xs btn-danger">Hapus</button>
               </div>
               <ul id="userOrderCacheList" class="order-cache-list"></ul>
             </div>
           </form>
-        </aside>
+        </section>
       </div>
     </div>
   </main>
 
-  <!-- Floating Popup Button for Mobile 2-Slide Switch -->
-  <button type="button" id="mobileSlideFab" class="mobile-fab" aria-label="Pindah slide">
-    <span id="mobileFabText">🧮 Kalkulator (0 • 0 GB) →</span>
-  </button>
+  <!-- Floats on phones: the button to the other slide, and the undo notice above it -->
+  <div id="floatingDock" class="floating-dock">
+    <button type="button" id="mobileSlideFab" class="key mobile-fab">
+      <span id="mobileFabText">Kalkulator (0 Game • 0.0 GB) →</span>
+    </button>
+  </div>
 
   <footer class="footer">
     <div class="container">

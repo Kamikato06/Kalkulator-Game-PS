@@ -23,6 +23,9 @@ pub struct GameInput {
     /// Leaving this out keeps the current cover, and `null` or an empty string removes it.
     #[validate(CoverUrl)]
     image_url: Sometimes<Option<String>>,
+    /// Leaving this out keeps the current genres.
+    #[validate(max_items(10).message("Maksimal 10 genre per game."), each(required.message("Genre tidak boleh kosong."), max_length(40).message("Nama genre maksimal 40 karakter.")), invalid = "Genre tidak valid.")]
+    genres: Sometimes<Vec<String>>,
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, serde::Serialize, Enum)]
@@ -64,7 +67,8 @@ pub async fn store(Valid(input): Valid<GameInput>) -> laravel::Result<Created<Ga
         size_gb: input.size_gb(),
         display_size: input.display_size(),
         name: input.name,
-        image_url: cover_or(input.image_url, None),
+        image_url: sent_or(input.image_url, None),
+        genres: sent_or(input.genres, Vec::new()),
         sort_order: first_position - 1,
     })
     .await?;
@@ -83,7 +87,8 @@ pub async fn update(
         size_gb: input.size_gb(),
         display_size: input.display_size(),
         name: input.name,
-        image_url: cover_or(input.image_url, game.image_url.clone()),
+        image_url: sent_or(input.image_url, game.image_url.clone()),
+        genres: sent_or(input.genres, game.genres.to_vec()),
     })
     .await?;
     catalog_cache::forget(catalog_cache::GAMES).await?;
@@ -104,9 +109,9 @@ async fn find(id: &str) -> laravel::Result<Game> {
         .ok_or_else(|| laravel::abort_with(404, NOT_FOUND))
 }
 
-fn cover_or(sent: Sometimes<Option<String>>, current: Option<String>) -> Option<String> {
+fn sent_or<T>(sent: Sometimes<T>, current: T) -> T {
     match sent {
-        Sometimes::Present(cover) => cover,
+        Sometimes::Present(value) => value,
         Sometimes::Missing => current,
     }
 }

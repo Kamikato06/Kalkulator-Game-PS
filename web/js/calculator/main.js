@@ -3,11 +3,11 @@
 
 import { cacheCatalog, cachedCatalog, fetchPublicCatalog } from "../shared/catalog.js";
 import { revealIn } from "../shared/reveal.js";
-import { initCatalog, showCatalogError } from "./catalog.js";
+import { setCatalog } from "../shared/selection.js";
+import { initCatalog, showCatalogError, showCatalogLoading } from "./catalog.js";
 import { initMobileSlides } from "./mobile-slides.js";
 import { initOrderForm } from "./order-form.js";
 import { initOrderHistory } from "./order-history.js";
-import { setCatalog } from "./state.js";
 import { initSummary } from "./summary.js";
 
 initCatalog();
@@ -21,6 +21,7 @@ loadCatalog();
 async function loadCatalog() {
   const cached = cachedCatalog();
   if (cached) setCatalog(cached);
+  else showCatalogLoading();
 
   try {
     const catalog = await fetchPublicCatalog();
@@ -28,6 +29,6 @@ async function loadCatalog() {
     cacheCatalog(catalog);
     setCatalog(catalog);
   } catch (error) {
-    if (!cached) showCatalogError(error.message);
+    if (!cached) showCatalogError(error.message, loadCatalog);
   }
 }

@@ -1,26 +1,28 @@
+import { countTo } from "../motion/count.js";
+import { updateList } from "../motion/list.js";
 import { request } from "../shared/api.js";
-import { byId, element, escapeHtml } from "../shared/dom.js";
+import { byId, element, escapeHtml, whileBusy } from "../shared/dom.js";
 import { showError } from "./message.js";
 
 export function initOrders() {
-  byId("refreshOrdersBtn").addEventListener("click", () => loadOrders().catch(showError));
+  const refreshButton = byId("refreshOrdersBtn");
+  refreshButton.addEventListener("click", () => whileBusy(refreshButton, loadOrders).catch(showError));
 }
 
 export async function loadOrders() {
   const orders = await request("/api/admin/orders");
 
-  byId("dashOrderCount").textContent = orders.length;
-  byId("adminOrderList").replaceChildren(
-    ...(orders.length > 0
-      ? orders.map(createRow)
-      : [element("div", "empty-state", "Belum ada riwayat order.")])
+  countTo(byId("dashOrderCount"), orders.length);
+  updateList(
+    byId("adminOrderList"),
+    orders.length > 0 ? orders.map(createRow) : [element("div", "empty-state", "Belum ada riwayat order.")]
   );
 }
 
 function createRow(order) {
   const time = new Date(order.createdAt).toLocaleString("id-ID");
 
-  return element(
+  const row = element(
     "div",
     "admin-row",
     `<div class="admin-row-info">
@@ -28,4 +30,6 @@ function createRow(order) {
       <div class="admin-row-sub">${order.gameCount} game • ${order.totalSizeGB} GB • ${escapeHtml(order.harddisk)} • ${time}</div>
     </div>`
   );
+  row.dataset.key = order.orderId;
+  return row;
 }
