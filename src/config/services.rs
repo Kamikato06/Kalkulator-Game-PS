@@ -14,7 +14,20 @@ pub struct Orders {
     pub recipient_email: Option<String>,
 }
 
-/// Supabase Storage, which hosts uploaded cover images.
+/// Cloudflare R2 media worker, which hosts cover images with zero egress fees.
+#[derive(Clone, Section)]
+pub struct MediaStorage {
+    #[env("MEDIA_UPLOAD_URL")]
+    pub upload_url: Option<String>,
+
+    #[env("MEDIA_UPLOAD_SECRET")]
+    pub upload_secret: Option<String>,
+
+    #[env("MEDIA_PUBLIC_BASE", default = "/media")]
+    pub public_base: String,
+}
+
+/// Supabase Storage fallback for cover images when Cloudflare R2 is not configured.
 #[derive(Clone, Section)]
 pub struct Supabase {
     #[env("SUPABASE_URL")]

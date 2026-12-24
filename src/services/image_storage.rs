@@ -4,7 +4,7 @@ use base64::{Engine as _, engine::general_purpose::STANDARD};
 use laravel::errors::Status;
 use laravel::http::client;
 
-use crate::config::services::{Supabase, configured};
+use crate::config::services::{MediaStorage, Supabase, configured};
 
 const MAX_BYTES: usize = 3_670_016;
 const MAX_STEM_LENGTH: usize = 60;
@@ -58,9 +58,29 @@ impl Image {
     }
 }
 
-/// Uploads the image to Supabase Storage, and returns its public URL.
+/// Uploads the image to Cloudflare R2 (when configured) or Supabase Storage, and returns its public URL.
 pub async fn store(image: Image) -> laravel::Result<String> {
     let config = laravel::config();
+    let media = config.section::<MediaStorage>();
+    if let (Some(upload_url), Some(secret)) = (
+        media.upload_url.as_deref().map(str::trim).filter(|s| !s.is_empty()),
+        media.upload_secret.as_deref().map(str::trim).filter(|s| !s.is_empty()),
+    ) {
+        let base = upload_url.trim_end_matches('/');
+        let name = &image.name;
+        let response = client::post(format!("{base}/{name}"))
+            .token(secret)
+            .body(image.bytes, image.content_type)
+            .await?;
+        if !response.successful() {
+            tracing::error!(status = %response.status(), "Cloudflare R2 media worker rejected an image");
+            laravel::abort!(500, "Gagal mengunggah gambar ke Cloudflare R2.");
+        }
+
+        let public_base = media.public_base.trim_end_matches('/');
+        return Ok(format!("{public_base}/{name}"));
+    }
+
     let config = config.section::<Supabase>();
     let base_url = configured(&config.url, "SUPABASE_URL")?.trim_end_matches('/');
     let key = configured(&config.anon_key, "SUPABASE_ANON_KEY")?;
