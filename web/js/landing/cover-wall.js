@@ -1,6 +1,7 @@
 // Rows of covers that slide past in opposite directions.
 
 import { byId, element } from "../shared/dom.js";
+import { mediaUrl } from "../shared/media-url.js";
 import { onCatalogChange } from "../shared/selection.js";
 import { WALL, findGames } from "./featured-games.js";
 
@@ -38,7 +39,8 @@ function createCover({ imageUrl }) {
   cover.alt = "";
   cover.width = 400;
   cover.height = 225;
+  cover.loading = "lazy";
   cover.decoding = "async";
-  cover.src = imageUrl;
+  cover.src = mediaUrl(imageUrl);
   return cover;
 }

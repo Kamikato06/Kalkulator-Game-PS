@@ -2,6 +2,7 @@
 
 import { post } from "../shared/api.js";
 import { byId } from "../shared/dom.js";
+import { mediaUrl } from "../shared/media-url.js";
 import { showError } from "./message.js";
 
 const MAX_BYTES = 3.5 * 1024 * 1024;
@@ -57,7 +58,7 @@ function showPreview(url, status) {
   clearButton.classList.toggle("hidden", !url);
   byId("adminGameImageStatus").textContent = status;
   if (url) {
-    preview.src = url;
+    preview.src = mediaUrl(url);
   } else {
     preview.removeAttribute("src");
   }

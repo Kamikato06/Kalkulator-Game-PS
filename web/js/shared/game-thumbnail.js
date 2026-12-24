@@ -1,4 +1,5 @@
 import { element } from "./dom.js";
+import { mediaUrl } from "./media-url.js";
 
 const PLACEHOLDER = '<span class="game-thumb-placeholder">PS4 GAME</span>';
 
@@ -16,7 +17,7 @@ export function showThumbnail(frame, url) {
   image.decoding = "async";
   image.onerror = () => (frame.innerHTML = PLACEHOLDER);
   image.onload = () => image.classList.remove("is-loading");
-  image.src = url;
+  image.src = mediaUrl(url);
   image.classList.toggle("is-loading", !image.complete);
   frame.replaceChildren(image);
 }

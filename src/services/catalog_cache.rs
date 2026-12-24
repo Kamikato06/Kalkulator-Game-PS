@@ -7,7 +7,7 @@ use serde::{Serialize, de::DeserializeOwned};
 pub const GAMES: &str = "games";
 pub const HARDDISKS: &str = "harddisks";
 
-const SECONDS: i64 = 45;
+const SECONDS: i64 = 300;
 
 /// The cached list, or the one `load` returns when there's none or the caller needs it `fresh`.
 pub async fn remember<T>(

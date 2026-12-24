@@ -9,7 +9,7 @@ pub mod uploads;
 use laravel::prelude::*;
 use serde::Serialize;
 
-const SHARED_CACHE: &str = "public, max-age=0, s-maxage=30, stale-while-revalidate=86400";
+const SHARED_CACHE: &str = "public, max-age=60, s-maxage=300, stale-while-revalidate=86400";
 
 /// `?fresh=1` skips every cache, so the admin panel always shows what it just saved.
 #[laravel::query]

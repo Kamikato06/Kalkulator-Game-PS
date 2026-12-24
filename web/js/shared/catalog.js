@@ -14,8 +14,8 @@ export async function fetchCatalog() {
 /** The catalog, or the copy that ships with the site while the API is unavailable. */
 export async function fetchPublicCatalog() {
   const [games, harddisks] = await Promise.all([
-    request("/api/games?fresh=1").catch(() => request("/data/games.json")),
-    request("/api/harddisks?fresh=1").catch(() => request("/data/harddisks.json"))
+    request("/api/games").catch(() => request("/data/games.json")),
+    request("/api/harddisks").catch(() => request("/data/harddisks.json"))
   ]);
   return { games, harddisks };
 }

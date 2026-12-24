@@ -69,6 +69,7 @@ pub async fn store(image: Image) -> laravel::Result<String> {
     let response = client::post(format!("{base_url}/storage/v1/object/{bucket}/{name}"))
         .token(key)
         .header("apikey", key)
+        .header("cache-control", "31536000")
         .header("x-upsert", "true")
         .body(image.bytes, image.content_type)
         .await?;
